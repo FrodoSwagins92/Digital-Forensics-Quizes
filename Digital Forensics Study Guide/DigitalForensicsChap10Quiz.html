@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 10: Dark Web Forensics Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 10 Quiz</h1>
+      <p>Dark Web Forensics | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. Approximately what percentage of the total internet is estimated to be made up of the Surface Web versus the Deep Web?",
+        options: [
+          "Surface Web: 50%; Deep Web: 50%",
+          "Surface Web: 5–10%; Deep Web: 90–96%",
+          "Surface Web: 75–80%; Deep Web: 20–25%",
+          "Surface Web: 1–2%; Deep Web: 98%"
+        ],
+        answer: 1,
+        explanation: "The Surface Web (Indexed Web) represents only about 5–10% of the total internet, while the Deep Web (unindexed, access-restricted content) makes up an estimated 90–96%."
+      },
+      {
+        q: "2. Which statement accurately distinguishes the Deep Web from the Dark Web?",
+        options: [
+          "The Deep Web is illegal to access, whereas the Dark Web is strictly for academic journals",
+          "The Deep Web consists of unindexed, access-restricted legitimate content (e.g., private intranets, medical databases); the Dark Web is a small, intentionally concealed subset of the Deep Web requiring specialized software like Tor or I2P",
+          "The Deep Web requires onion routing, while the Dark Web is indexed by Google",
+          "The Deep Web and Dark Web are identical terms for .onion websites"
+        ],
+        answer: 1,
+        explanation: "The Deep Web is mostly legitimate unindexed content requiring authentication, whereas the Dark Web is a restricted, anonymized subset of the Deep Web requiring tools like Tor or I2P."
+      },
+      {
+        q: "3. Which organization initially developed The Onion Router (Tor) for secure military communications?",
+        options: [
+          "The FBI",
+          "The U.S. Naval Research Laboratory",
+          "Europol",
+          "The Mozilla Foundation"
+        ],
+        answer: 1,
+        explanation: "Tor was initially developed by the U.S. Naval Research Laboratory for secure military communications and is now maintained by the Tor Project."
+      },
+      {
+        q: "4. Which Dark Web marketplace takedown occurred in 2013, and which two major marketplaces were dismantled in 2017?",
+        options: [
+          "2013: Hydra; 2017: Dark0de and Silk Road",
+          "2013: Silk Road; 2017: AlphaBay and Hansa Market",
+          "2013: AlphaBay; 2017: Hydra and Silk Road",
+          "2013: Hansa Market; 2017: Dark0de and AlphaBay"
+        ],
+        answer: 1,
+        explanation: "Silk Road was taken down in 2013, AlphaBay and Hansa Market were dismantled in 2017, Dark0de in 2015, and Hydra was seized in 2022."
+      },
+      {
+        q: "5. What does the Cybercrime-as-a-Service (CaaS) model on the Dark Web enable?",
+        options: [
+          "Law enforcement agencies to rent forensic workstations",
+          "Individuals with minimal technical expertise to launch sophisticated attacks using prebuilt Ransomware-as-a-Service (RaaS), phishing kits, and DDoS-for-Hire",
+          "Volunteer operators to host Tor guard relays for profit",
+          "Organizations to automate GDPR compliance audits"
+        ],
+        answer: 1,
+        explanation: "CaaS turns cybercrime into a service-based industry (RaaS, phishing kits, DDoS-for-Hire), lowering the technical barrier for launching complex attacks."
+      },
+      {
+        q: "6. Why is Monero (XMR) significantly more challenging for forensic investigators to trace than Bitcoin (BTC)?",
+        options: [
+          "Monero is not stored on any blockchain",
+          "Bitcoin transactions are recorded on a public ledger (blockchain) analyzable with tools like Chainalysis, whereas Monero uses privacy-focused cryptography (e.g., ring signatures) to conceal transaction amounts and wallet addresses",
+          "Bitcoin requires a government ID for every wallet",
+          "Monero can only be spent on the Surface Web"
+        ],
+        answer: 1,
+        explanation: "Bitcoin is pseudo-anonymous with a public blockchain ledger, while privacy coins like Monero (XMR) and Zcash (ZEC) use techniques like ring signatures and zero-knowledge proofs to obscure transaction details."
+      },
+      {
+        q: "7. How do cryptocurrency mixing (tumbling) services hinder forensic financial tracing?",
+        options: [
+          "By converting Bitcoin directly into physical cash",
+          "By combining transactions from multiple sources and using multiple wallet addresses to create complex transaction chains that mask the origin and destination of funds",
+          "By deleting historical blocks from the public blockchain",
+          "By encrypting the user's local places.sqlite database"
+        ],
+        answer: 1,
+        explanation: "Cryptocurrency mixers/tumblers blend transactions from multiple sources across multiple wallet addresses to break financial trails and launder illicit proceeds."
+      },
+      {
+        q: "8. In a Tor circuit, which relay node retains visibility of the user's real IP address (though not the destination) and is reused for months to minimize risks from malicious relays?",
+        options: [
+          "Entry/Guard Relay",
+          "Middle Relay",
+          "Exit Relay",
+          "Directory Authority"
+        ],
+        answer: 0,
+        explanation: "The Entry/Guard Relay receives encrypted data directly from the user, sees the user's IP address (not the destination), requires high bandwidth (>=10 MByte/s recommended), and persists in circuits for months."
+      },
+      {
+        q: "9. What is the primary role of the Middle Relay in a Tor circuit?",
+        options: [
+          "To decrypt the final layer of traffic and send it to the destination server",
+          "To act as an intermediary between the entry and exit relays without knowing either the user's IP or the destination, segmenting traffic to prevent correlation attacks",
+          "To authenticate the user's .onion credentials",
+          "To act as an unlisted proxy bypassing ISP censorship"
+        ],
+        answer: 1,
+        explanation: "The Middle Relay knows neither the origin IP nor the final destination, segmenting traffic to help prevent timing/correlation attacks."
+      },
+      {
+        q: "10. Why do Exit Relay operators face the highest legal scrutiny and attribution risk in the Tor network?",
+        options: [
+          "Because exit relays store the user's real IP address in plaintext",
+          "Because the exit relay decrypts the final encryption layer and forwards traffic to the destination, appearing as the source IP to external servers",
+          "Because exit relays are unlisted in the public Tor directory",
+          "Because exit relays host all .onion marketplaces locally"
+        ],
+        answer: 1,
+        explanation: "The Exit Relay removes the final layer of encryption and sends traffic to the destination, making external servers perceive the exit relay as the origin of the traffic (and exposing unencrypted traffic if HTTPS isn't used)."
+      },
+      {
+        q: "11. Which browser serves as the underlying foundation for the Tor Browser?",
+        options: [
+          "Google Chrome",
+          "Mozilla Firefox",
+          "Microsoft Edge",
+          "Apple Safari"
+        ],
+        answer: 1,
+        explanation: "The Tor Browser is built on Mozilla Firefox and implements onion routing to anonymize user traffic and access .onion hidden services."
+      },
+      {
+        q: "12. How do Tor Bridge Nodes help users circumvent censorship imposed by governments or ISPs?",
+        options: [
+          "By increasing the encryption key size from 128-bit to 512-bit",
+          "By acting as unlisted, concealed entry proxies not published in the public Tor directory, forwarding user traffic to a guard relay",
+          "By replacing .onion domains with standard .com domains",
+          "By disabling the exit relay completely"
+        ],
+        answer: 1,
+        explanation: "Bridge nodes are unlisted relays not in the public Tor directory, preventing ISPs or governments from easily blocking their IP addresses while forwarding traffic to a guard relay."
+      },
+      {
+        q: "13. Regarding the legal status of Tor, which statement is accurate according to Module 10?",
+        options: [
+          "Simply downloading or accessing Tor is illegal in the United States and India",
+          "Using Tor is generally lawful in many jurisdictions (including the U.S. and India), but engaging in illegal activities via Tor violates cybercrime laws",
+          "Tor traffic is exempt from privacy regulations like GDPR during threat intelligence monitoring",
+          "Exit relay operators are always legally immune from takedown notices"
+        ],
+        answer: 1,
+        explanation: "Accessing Tor itself is generally lawful in many jurisdictions, while illegal acts committed over Tor remain prosecutable; monitoring must also comply with privacy laws like GDPR."
+      },
+      {
+        q: "14. Which two default TCP ports does the Tor Browser typically use on a Windows machine for its SOCKS proxy and control port respectively?",
+        options: [
+          "Ports 80 and 443",
+          "Ports 9150 (SOCKS proxy) and 9151 (control port)",
+          "Ports 9001 and 9030",
+          "Ports 8080 and 8443"
+        ],
+        answer: 1,
+        explanation: "By default, Tor Browser on Windows uses port 9150 for its SOCKS proxy and port 9151 for its control port."
+      },
+      {
+        q: "15. When running 'netstat -ano' on a Windows suspect machine to check for Tor Browser activity on ports 9150/9151, what do the connection states LISTENING/ESTABLISHED versus TIME_WAIT indicate?",
+        options: [
+          "LISTENING/ESTABLISHED means Tor is uninstalled; TIME_WAIT means Tor is downloading a file",
+          "LISTENING/ESTABLISHED means the Tor Browser is currently open; TIME_WAIT means the Tor Browser has been closed",
+          "LISTENING/ESTABLISHED means a bridge node is active; TIME_WAIT means an exit node failed",
+          "Both states indicate that Tor was never executed on the system"
+        ],
+        answer: 1,
+        explanation: "Active connections in LISTENING/ESTABLISHED state on ports 9150/9151 linked to tor.exe indicate Tor Browser is open, whereas TIME_WAIT indicates it was recently closed."
+      },
+      {
+        q: "16. Which modern PowerShell cmdlet is cited as an alternative to 'netstat -ano' for spotting active Tor TCP connections on Windows?",
+        options: [
+          "Get-FileHash",
+          "Get-NetTCPConnection",
+          "Get-ForensicBootSector",
+          "Get-Process"
+        ],
+        answer: 1,
+        explanation: "PowerShell's Get-NetTCPConnection cmdlet serves as a modern alternative to netstat -ano for identifying active TCP connections such as Tor's ports 9150 and 9151."
+      },
+      {
+        q: "17. Even though Tor Browser is designed to be portable, which Windows Registry key can reveal the execution path from which Tor Browser was launched?",
+        options: [
+          "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tor",
+          "HKEY_USERS\\<SID>\\SOFTWARE\\Mozilla\\Firefox\\Launcher",
+          "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer"
+        ],
+        answer: 1,
+        explanation: "Because Tor Browser is based on Firefox, investigators can check HKEY_USERS\\<SID>\\SOFTWARE\\Mozilla\\Firefox\\Launcher (e.g., using RegRipper) to find its execution path."
+      },
+      {
+        q: "18. Which specific file inside the Tor Browser directory (\\Tor Browser\\Browser\\TorBrowser\\Data\\Tor\\) tracks Tor network details and provides a last modified timestamp hinting at the browser's most recent use?",
+        options: [
+          "places.sqlite",
+          "state",
+          "torrc.cfg",
+          "cookies.sqlite"
+        ],
+        answer: 1,
+        explanation: "The 'state' file in \\Tor Browser\\Browser\\TorBrowser\\Data\\Tor\\ tracks Tor network details, and its last modified timestamp helps establish the browser's last execution date and time."
+      },
+      {
+        q: "19. If Tor Browser was executed from a fixed path on a Windows system with prefetching enabled and later uninstalled, where can investigators still find execution metadata (last-run time, execution count, file path)?",
+        options: [
+          "C:\\WINDOWS\\Prefetch\\TOR.EXE-XXXXXX.pf",
+          "C:\\Windows\\System32\\dhcp\\",
+          "C:\\ProgramData\\Tor\\history.log",
+          "C:\\Users\\Public\\Desktop\\"
+        ],
+        answer: 0,
+        explanation: "Prefetch files like TOR.EXE-XXXXXX.pf in C:\\WINDOWS\\Prefetch\\ retain creation/last-run timestamps, execution counts, and paths, viewable with WinPrefetchView or Magnet AXIOM."
+      },
+      {
+        q: "20. Where is the 'places.sqlite' database located in a Windows Tor Browser installation, and why might it contain little or no browsing history by default?",
+        options: [
+          "Located in C:\\Windows\\System32\\; it is encrypted with Monero keys",
+          "Located in \\Tor Browser\\Browser\\TorBrowser\\Data\\Browser\\profile.default\\; Tor Browser does not persist browsing history between sessions by default unless the user saves bookmarks, modifies settings, or has an interrupted session",
+          "Located in \\Tor Browser\\Data\\Tor\\; it only stores IP addresses of guard relays",
+          "Located in C:\\Windows\\Prefetch\\; it is overwritten every 10 seconds"
+        ],
+        answer: 1,
+        explanation: "places.sqlite resides in \\Tor Browser\\Browser\\TorBrowser\\Data\\Browser\\profile.default\\. For privacy, Tor doesn't persist history by default, so artifacts typically appear only if bookmarks were saved, settings changed, or a session was interrupted."
+      },
+      {
+        q: "21. Which table inside Tor Browser's 'places.sqlite' database stores visited website URLs along with an ID?",
+        options: [
+          "moz_cookies",
+          "moz_places",
+          "tor_relays",
+          "sqlite_master"
+        ],
+        answer: 1,
+        explanation: "places.sqlite contains tables including moz_places (storing visited website URLs and IDs), moz_historyvisits, and moz_bookmarks, viewable with DB Browser for SQLite or SQLiteStudio."
+      },
+      {
+        q: "22. In Dark Web OSINT investigations, what does SOCMINT refer to?",
+        options: [
+          "Software Code Mining Intelligence",
+          "Social Media Intelligence—monitoring platforms like X, Telegram groups, and dark web forums for discussions of illicit activities or data leaks",
+          "System Operation Center Memory Interception",
+          "Secure Onion Circuit Mapping Interface"
+        ],
+        answer: 1,
+        explanation: "SOCMINT (Social Media Intelligence) involves monitoring social platforms (X, Telegram) and dark web forums to gather intelligence on data leaks and illicit operations."
+      },
+      {
+        q: "23. How does a Dark Web web crawler initiate its automated traversal and data collection process?",
+        options: [
+          "By querying Google's Surface Web index",
+          "By starting with a seed URL (typically a known .onion address) and recursively extracting and following hyperlinks",
+          "By connecting directly to a suspect's RAM dump",
+          "By brute-forcing all possible IPv4 addresses"
+        ],
+        answer: 1,
+        explanation: "Dark Web crawlers initialize with a seed URL (a known .onion address), recursively extract and traverse hyperlinks, and collect/store content and metadata."
+      },
+      {
+        q: "24. Which Dark Web tool indexes Tor-based sites to provide a searchable database of .onion addresses?",
+        options: [
+          "Ahmia.fi",
+          "Chainalysis",
+          "RegRipper",
+          "WinPrefetchView"
+        ],
+        answer: 0,
+        explanation: "Ahmia.fi indexes Tor-based sites and provides a searchable database of .onion addresses (while OnionScan maps hidden services, TorBot is a Python crawler, and Scrapy is a customizable Python crawling framework)."
+      },
+      {
+        q: "25. Which of the following is a Python-based crawler specifically designed to extract links and content from Dark Web sites?",
+        options: [
+          "TorBot",
+          "Bulk Extractor",
+          "FTK Imager",
+          "SQLiteStudio"
+        ],
+        answer: 0,
+        explanation: "TorBot is a Python-based crawler designed specifically for extracting links and content from dark web sites."
+      },
+      {
+        q: "26. Which three operational challenges specifically disrupt automated web crawling on the Dark Web?",
+        options: [
+          "CAPTCHAs/bot-detection, frequent .onion URL changes, and encrypted/login-restricted communications",
+          "High RAM usage, NTFS fragmentation, and TRIM commands",
+          "Slow DNS resolution, expired SSL certificates, and HTTP 200 codes",
+          "Lack of Python libraries, Windows Firewall, and SMB signing"
+        ],
+        answer: 0,
+        explanation: "Dark Web crawling faces CAPTCHAs/access restrictions, frequent .onion address changes to evade tracking, and login requirements or encrypted communications."
+      },
+      {
+        q: "27. How do the forensic artifacts recovered from a RAM dump differ when Tor Browser is OPEN versus CLOSED versus UNINSTALLED?",
+        options: [
+          "All three states yield identical, complete artifacts in RAM",
+          "Open yields the most comprehensive artifacts (open tabs, in-memory .onion URLs, live connections); Closed retains reduced residual data due to memory-clearing on exit; Uninstalled recovers minimal traces",
+          "Closed yields more artifacts than Open because Tor flushes its cache to RAM on exit",
+          "Uninstalled yields full .onion URLs in RAM while Open encrypts RAM completely"
+        ],
+        answer: 1,
+        explanation: "Acquiring RAM while Tor Browser is open captures the richest volatile artifacts; closing Tor triggers memory-clearing mechanisms leaving only residual fragments, and uninstallation leaves minimal traces."
+      },
+      {
+        q: "28. Which two tools are specifically highlighted in Module 10 for collecting RAM dumps from a live suspect machine during Tor Browser forensics?",
+        options: [
+          "OnionScan and Scrapy",
+          "Belkasoft Live RAM Capturer and AccessData FTK Imager",
+          "DB Browser for SQLite and RegRipper",
+          "Wireshark and Tcpdump"
+        ],
+        answer: 1,
+        explanation: "Module 10 highlights Belkasoft Live RAM Capturer and AccessData FTK Imager for capturing volatile memory dumps from a suspect system."
+      },
+      {
+        q: "29. Which forensic tool processes RAM dumps to extract features like browsed URLs, email addresses, and personal data entered on websites, and includes a GUI viewer called BEViewer?",
+        options: [
+          "Bulk Extractor",
+          "TorBot",
+          "Ahmia.fi",
+          "Chainalysis"
+        ],
+        answer: 0,
+        explanation: "Bulk Extractor scans RAM dumps for features (URLs, emails, personal data) and includes Bulk Extractor Viewer (BEViewer) for browsing, bookmarking, and exporting findings."
+      },
+      {
+        q: "30. In 2020, approximately how much in Bitcoin linked to Silk Road's illegal transactions did the U.S. Department of Justice seize, demonstrating the effectiveness of cryptocurrency forensics?",
+        options: [
+          "Over $10 million",
+          "Over $100 million",
+          "Over $1 billion",
+          "Over $10 billion"
+        ],
+        answer: 2,
+        explanation: "In 2020, the U.S. Department of Justice seized over $1 billion in Bitcoin linked to Silk Road's illegal transactions."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

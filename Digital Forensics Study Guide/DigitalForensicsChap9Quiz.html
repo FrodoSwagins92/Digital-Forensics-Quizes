@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 9: Investigating Web Attacks Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 9 Quiz</h1>
+      <p>Investigating Web Attacks | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. According to the 2025 Verizon Data Breach Investigations Report cited in Module 9, what percentage of data breaches are linked to web application vulnerabilities?",
+        options: [
+          "37%",
+          "49%",
+          "63%",
+          "82%"
+        ],
+        answer: 2,
+        explanation: "The module states that according to the 2025 Verizon Data Breach Investigations Report, 63% of data breaches are linked to web application vulnerabilities."
+      },
+      {
+        q: "2. Which HTTP error code appearing repeatedly in web server logs is specifically highlighted as a potential indicator of a SQL injection attempt or back-end exploitation?",
+        options: [
+          "HTTP 200 OK",
+          "HTTP 301 Moved Permanently",
+          "HTTP 500 Internal Server Error",
+          "HTTP 403 Forbidden"
+        ],
+        answer: 2,
+        explanation: "An HTTP 500 Internal Server Error or generic messages like 'problem processing your request' can signal a SQL injection attempt or back-end exploitation due to malicious input."
+      },
+      {
+        q: "3. Which web application attack tricks an authenticated user into performing unintended actions—such as transferring funds or changing account details—by clicking a crafted link?",
+        options: [
+          "Cross-Site Scripting (XSS)",
+          "Cross-Site Request Forgery (CSRF)",
+          "Cookie Snooping",
+          "XML External Entities (XXE)"
+        ],
+        answer: 1,
+        explanation: "CSRF tricks an authenticated user into submitting an unwanted request on their behalf without their knowledge or consent."
+      },
+      {
+        q: "4. Which two tools are cited in Module 9 as being used by hackers to launch Parameter/Form Tampering attacks against hidden form fields, cookies, or query strings?",
+        options: [
+          "Wireshark and Tcpdump",
+          "WebScarab and Paros proxy",
+          "Snort and Splunk",
+          "Kippo and Metasploit"
+        ],
+        answer: 1,
+        explanation: "Module 9 notes that hackers use proxy tools such as WebScarab and Paros proxy to intercept and manipulate parameters in Parameter/Form Tampering attacks."
+      },
+      {
+        q: "5. Under the OWASP Top 10 (2021), which category encompasses Insecure Direct Object References (IDOR) and Unvalidated Redirects and Forwards?",
+        options: [
+          "Cryptographic Failures",
+          "Broken Access Control",
+          "Security Misconfiguration",
+          "Identification and Authentication Failures"
+        ],
+        answer: 1,
+        explanation: "Both IDOR (manipulating exposed internal object references like user IDs) and Unvalidated Redirects and Forwards fall under Broken Access Control in OWASP Top 10 - 2021."
+      },
+      {
+        q: "6. How does a Session Fixation Attack allow an attacker to hijack a victim's valid session?",
+        options: [
+          "By brute-forcing the victim's password using a dictionary",
+          "By sending the victim a link containing a known/fixed session ID, waiting for the victim to log in with it, and then accessing the server using that same authenticated session ID",
+          "By injecting an XML external entity to read /etc/passwd",
+          "By flooding the server with TCP SYN-FIN packets"
+        ],
+        answer: 1,
+        explanation: "In Session Fixation, the attacker obtains a session ID, tricks the victim into authenticating using that fixed session ID, and then assumes the victim's identity using the same session ID."
+      },
+      {
+        q: "7. Which vulnerability arises when a web application processes untrusted XML input containing references to external entities, potentially enabling local file access or SSRF?",
+        options: [
+          "Insecure Deserialization",
+          "XML External Entities (XXE)",
+          "Path/Directory Traversal",
+          "Cookie Poisoning"
+        ],
+        answer: 1,
+        explanation: "XXE exploits insecurely configured XML parsers to resolve external entities, allowing attackers to read internal files, perform SSRF, or cause DoS."
+      },
+      {
+        q: "8. In the IIS 10.0 web server architecture, what is the role of HTTP.sys?",
+        options: [
+          "It manages application pools and worker processes",
+          "It is a kernel-mode protocol listener driver that intercepts incoming HTTP requests",
+          "It stores all site and application pool configuration settings in XML",
+          "It acts as the primary database engine for ASP.NET"
+        ],
+        answer: 1,
+        explanation: "HTTP.sys is a kernel-mode driver (protocol listener) that intercepts incoming HTTP requests and passes them to the Windows Process Activation Service (WAS)."
+      },
+      {
+        q: "9. In IIS, which core configuration file does the Windows Process Activation Service (WAS) read to retrieve site and application pool settings?",
+        options: [
+          "httpd.conf",
+          "ApplicationHost.config",
+          "apache2.conf",
+          "web.ini"
+        ],
+        answer: 1,
+        explanation: "WAS retrieves site and application pool configuration data from ApplicationHost.config and forwards it to the World Wide Web Publishing Service (WWW Service)."
+      },
+      {
+        q: "10. During a forensic investigation of an IIS server, why should an investigator immediately raise a red flag if the inetinfo.exe process invokes the system shell?",
+        options: [
+          "Because inetinfo.exe only runs on Linux systems",
+          "Because invoking the system shell from inetinfo.exe is an unusual action that strongly indicates an attacker has exploited IIS",
+          "Because inetinfo.exe is responsible for rotating W3SVC log files",
+          "Because inetinfo.exe is a deprecated FTP client"
+        ],
+        answer: 1,
+        explanation: "Attackers exploiting unpatched or misconfigured IIS servers often force inetinfo.exe to spawn a system shell—an abnormal behavior that is a major indicator of compromise."
+      },
+      {
+        q: "11. Where are IIS log files stored by default on a Windows server, and what naming convention is used for individual site subfolders and daily log files?",
+        options: [
+          "C:\\Windows\\System32\\Logs; Site_n; iis_yymmdd.txt",
+          "%SystemDrive%\\inetpub\\logs\\LogFiles; W3SVCn (where n is the site ID); u_exyymmdd.log",
+          "C:\\ProgramData\\IIS\\Logs; WWWn; access_yymmdd.log",
+          "/var/log/iis/; W3SVC; error_yymmdd.log"
+        ],
+        answer: 1,
+        explanation: "IIS stores ASCII logs by default in %SystemDrive%\\inetpub\\logs\\LogFiles inside site-specific subfolders named W3SVCn, with daily files named u_exyymmdd.log."
+      },
+      {
+        q: "12. When IIS records logs in the W3C Extended Log Format, which time standard does it use by default for timestamps and daily log rollover?",
+        options: [
+          "Local server time with automatic Daylight Saving Time adjustments",
+          "GMT / Coordinated Universal Time (UTC), rolling over to a new log file at midnight GMT",
+          "Unix epoch seconds since 1970",
+          "Apple Cocoa Framework epoch time"
+        ],
+        answer: 1,
+        explanation: "IIS W3C Extended Log Format records events in GMT/UTC (which does not observe daylight savings) and rolls over to a new daily log file at midnight GMT."
+      },
+      {
+        q: "13. In an IIS log entry, what do the fields 'cs-uri-stem', 'sc-status', and a hyphen ('-') in the 'cs-username' field represent?",
+        options: [
+          "cs-uri-stem = server IP; sc-status = response time in ms; '-' = administrator user",
+          "cs-uri-stem = requested resource path; sc-status = HTTP status code; '-' = anonymous user",
+          "cs-uri-stem = browser user-agent; sc-status = server port; '-' = failed login",
+          "cs-uri-stem = referrer URL; sc-status = bytes sent; '-' = encrypted session"
+        ],
+        answer: 1,
+        explanation: "In IIS logs, cs-uri-stem is the requested resource path, sc-status is the HTTP response status code (e.g., 200), and a hyphen in cs-username indicates an anonymous user."
+      },
+      {
+        q: "14. In the Apache Web Server Core architecture, which component controls server startup, shutdown, timeout configurations, and the main loop that listens for incoming client connections?",
+        options: [
+          "http_protocol",
+          "http_main",
+          "http_request",
+          "alloc.c"
+        ],
+        answer: 1,
+        explanation: "http_main controls server startup, shutdown, timeouts, and the main connection-listening loop (while http_protocol handles socket/HTTP data exchange, http_request coordinates request flow, and alloc.c manages memory)."
+      },
+      {
+        q: "15. Where are Apache's default access and error logs located on Debian/Ubuntu Linux systems?",
+        options: [
+          "/var/log/httpd/access_log and /var/log/httpd/error_log",
+          "/var/log/apache2/access.log and /var/log/apache2/error.log",
+          "/var/log/httpd-access.log and /var/log/httpd-error.log",
+          "/etc/apache2/access.log and /etc/apache2/error.log"
+        ],
+        answer: 1,
+        explanation: "Debian/Ubuntu stores Apache logs in /var/log/apache2/access.log and /var/log/apache2/error.log (RHEL/CentOS uses /var/log/httpd/access_log and error_log; FreeBSD uses /var/log/httpd-access.log)."
+      },
+      {
+        q: "16. Which two Apache configuration directives are used to manage access logging (specifying the log format and defining the file location)?",
+        options: [
+          "ErrorLog and ServerRoot",
+          "LogFormat and CustomLog",
+          "AccessLog and FormatLog",
+          "ModLog and FileLog"
+        ],
+        answer: 1,
+        explanation: "Apache uses LogFormat to specify the format of log entries and CustomLog to define the file location and format used for storing access logs."
+      },
+      {
+        q: "17. In Apache's Common Log Format (%h %l %u %t \"%r\" %>s %b), what do %h, %>s, and %b represent respectively?",
+        options: [
+          "%h = HTTP method; %>s = response size; %b = browser agent",
+          "%h = client IP/remote host; %>s = final HTTP status code; %b = size of the transferred object in bytes",
+          "%h = hostname of server; %>s = session ID; %b = request body",
+          "%h = header count; %>s = server port; %b = client username"
+        ],
+        answer: 1,
+        explanation: "In Apache percent directive notation, %h is the client IP/host, %>s is the final status code returned, and %b is the size of the object transferred in bytes."
+      },
+      {
+        q: "18. What two additional fields does Apache's Combined Log Format include that are NOT present in the standard Common Log Format?",
+        options: [
+          "%{X-Forwarded-For}i and %{UNIQUE_ID}e",
+          "\"%{Referer}i\" and \"%{User-agent}i\"",
+          "%D (microseconds) and %T (seconds)",
+          "%v (virtual host) and %f (filename)"
+        ],
+        answer: 1,
+        explanation: "Combined Log Format extends Common Log Format by appending the Referer header (%{Referer}i) and the User-Agent header (%{User-agent}i)."
+      },
+      {
+        q: "19. Which Apache access log field helps forensic investigators identify the originating client IP address when traffic passes through a proxy or load balancer?",
+        options: [
+          "%l",
+          "%{X-Forwarded-For}i",
+          "%X",
+          "%k"
+        ],
+        answer: 1,
+        explanation: "According to Table 9.1, %{X-Forwarded-For}i records the X-Forwarded-For header used to identify the originating client IP address."
+      },
+      {
+        q: "20. In an Apache error log entry: [Mon Dec 11 14:35:38.878945 2023] [core:error] [pid 12356:tid 8689896234] [client 10.0.0.8] File not found: /images/folder/pic.jpg, what does [core:error] signify?",
+        options: [
+          "The client's browser crashed with a core dump",
+          "The Apache module producing the message (core) and the severity level (error)",
+          "The filename and directory path of the missing file",
+          "The process ID and thread ID of the worker"
+        ],
+        answer: 1,
+        explanation: "The second bracketed element in an Apache error log identifies the module producing the message (core) and its severity level (error)."
+      },
+      {
+        q: "21. When investigating a suspected web attack on a Windows-based server, which command-line tool lists scheduled and unscheduled tasks on the local host, and which MMC snap-in checks for newly created administrator accounts?",
+        options: [
+          "Tasks: net start; Accounts: eventvwr.msc",
+          "Tasks: schtasks.exe; Accounts: lusrmgr.msc",
+          "Tasks: taskmgr; Accounts: net session",
+          "Tasks: nbtstat -S; Accounts: net view"
+        ],
+        answer: 1,
+        explanation: "On Windows servers, investigators run schtasks.exe to inspect scheduled/unscheduled tasks and lusrmgr.msc (Local Users and Groups) to check for newly created accounts in the Administrators group."
+      },
+      {
+        q: "22. Which command-line utility is used on a Windows web server to check for unusual active network services?",
+        options: [
+          "net start",
+          "net use",
+          "net view",
+          "dir"
+        ],
+        answer: 0,
+        explanation: "'net start' lists currently running Windows services, while 'net use' checks outbound sessions to other systems, 'net view' reviews file shares, and 'dir' checks file space usage."
+      },
+      {
+        q: "23. In an Apache access.log entry, an investigator discovers the hex-encoded query string: %3Cscript%3Ealert%28XSS%29%3C%2Fscript%3E. What does this decode to?",
+        options: [
+          "' or 1=1;--",
+          "<script>alert(XSS)</script>",
+          "<img src=XSS>",
+          "UNION SELECT XSS"
+        ],
+        answer: 1,
+        explanation: "Using Table 9.3: %3C = <, %3E = >, %28 = (, %29 = ), and %2F = /. Together they decode to <script>alert(XSS)</script>."
+      },
+      {
+        q: "24. In Module 9's Apache log analysis of an XSS attack against /wordpress/wp-admin/admin.php, the server returned an HTTP 200 status code for the injected script. What type of XSS attack did this indicate?",
+        options: [
+          "Reflected XSS only",
+          "Stored XSS (the malicious script was saved in the backend database and executes whenever a user visits the page)",
+          "DOM-based CSRF",
+          "Blind SQL Injection"
+        ],
+        answer: 1,
+        explanation: "The HTTP 200 response confirmed the request was processed, and examination indicated a stored XSS attack where the payload was saved in the backend database."
+      },
+      {
+        q: "25. Which regular expression (regex) is specifically designed as a 'Paranoid Regex' for detecting CSS/XSS attacks by matching any opening angle bracket (or hex %3C) followed by one or more non-newline characters and a closing angle bracket (or hex %3E)?",
+        options: [
+          "/(javascript|vbscript|script|embed|object|iframe|frameset)/i",
+          "/((\\%3C)|<)[^\\n]+((\\%3E)|>)/I",
+          "/(\\%27)|(\\')|(\\-\\-)|(\\%23)|(#)/ix",
+          "/exec(\\s|\\+)+(s|x)p\\w+/ix"
+        ],
+        answer: 1,
+        explanation: "/((\\%3C)|<)[^\\n]+((\\%3E)|>)/I is the Paranoid Regex for CSS/XSS attacks, catching any angle-bracketed tag or its hex equivalent."
+      },
+      {
+        q: "26. When a Web Application Firewall (WAF) uses preg_replace to strip SQL keywords (such as 'union' or 'select') from user input, which obfuscation technique do attackers use to bypass it?",
+        options: [
+          "Replaced keywords (e.g., UNunionION SEselectLECT) so removing the inner keyword leaves the valid SQL keyword intact",
+          "Adding an HTTP 500 header",
+          "Using %3C and %3E tags",
+          "Disabling cookies in the browser"
+        ],
+        answer: 0,
+        explanation: "With replaced keywords (UNunionION SEselectLECT), when a WAF strips the inner 'union' and 'select', the remaining outer characters collapse into valid 'UNION' and 'SELECT' keywords."
+      },
+      {
+        q: "27. In SQL Injection obfuscation, why do attackers insert '%0b' inside SQL keywords (e.g., uni%0bon+se%0blect)?",
+        options: [
+          "To trigger a buffer overflow in Apache",
+          "To perform white-space manipulation and bypass WAFs that replace or filter keywords with spaces",
+          "To encode a single quote (')",
+          "To comment out the rest of a MySQL query"
+        ],
+        answer: 1,
+        explanation: "Attackers use %0b (vertical tab) for white-space manipulation to eliminate spaces and bypass WAF keyword filters."
+      },
+      {
+        q: "28. What specific type of SQL injection attack is detected by the regular expression: /exec(\\s|\\+)+(s|x)p\\w+/ix ?",
+        options: [
+          "MySQL comment-based injection using #",
+          "SQL injection targeting MS SQL Server stored procedures (sp) or extended stored procedures (xp), such as xp_cmdshell",
+          "UNION-based SQL injection on PostgreSQL",
+          "Error-based SQL injection using semicolons"
+        ],
+        answer: 1,
+        explanation: "This regex matches 'exec' followed by whitespace or '+' and 'sp' or 'xp' plus alphanumeric characters, specifically detecting MS SQL Server stored/extended procedure execution attempts."
+      },
+      {
+        q: "29. In the SQL meta-character regex /(\\%27)|(\\')|(\\-\\-)|(\\%23)|(#)/ix, why does the signature NOT search for the hex equivalent of the double-dash (--)?",
+        options: [
+          "Because double-dash is not used in SQL injection",
+          "Because double-dash does not belong to HTML meta-characters and is not hex-encoded by the browser",
+          "Because Snort cannot parse hyphens in regex",
+          "Because MySQL does not support double-dash"
+        ],
+        answer: 1,
+        explanation: "The module notes that the regex omits a hex equivalent for '--' because double-dash is not an HTML meta-character and cannot be encoded by the browser."
+      },
+      {
+        q: "30. In Module 9's IIS log analysis of an SQL injection attack on www.luxurytreats.com, what does the URL-encoded query Id=ORD-001%27%20or%201=1;-- decode to, and what did the HTTP 200 status code confirm?",
+        options: [
+          "Decodes to Id=ORD-001 <script>1=1</script>; HTTP 200 confirmed the attack was blocked",
+          "Decodes to Id=ORD-001 ' or 1=1;--; HTTP 200 confirmed the web application server processed the request, allowing the attacker to bypass authentication and access order data",
+          "Decodes to Id=ORD-001; DROP TABLE; HTTP 200 confirmed a server crash",
+          "Decodes to Id=ORD-001#1=1; HTTP 200 confirmed a redirect"
+        ],
+        answer: 1,
+        explanation: "%27 decodes to a single quote (') and %20 decodes to a space, yielding Id=ORD-001 ' or 1=1;--. The HTTP 200 status code confirmed the server processed the injected query successfully."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

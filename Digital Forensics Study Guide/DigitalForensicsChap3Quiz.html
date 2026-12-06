@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 3: Hard Disks and File Systems Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 3 Quiz</h1>
+      <p>Hard Disks and File Systems | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. On a Hard Disk Drive (HDD), what is a 'cylinder'?",
+        options: [
+          "The smallest physical storage unit on a single track",
+          "All the tracks located at the same radial position across all platters",
+          "The spindle motor that rotates the magnetic platters",
+          "A group of contiguous sectors allocated by the file system"
+        ],
+        answer: 1,
+        explanation: "Because read/write heads for all platter surfaces are mounted on a unified actuator arm, they align over the same track number across all platters, forming a cylinder."
+      },
+      {
+        q: "2. How does 4K Sector Technology (Advanced Format) improve storage efficiency on modern HDDs?",
+        options: [
+          "By splitting a 512-byte sector into four 128-byte blocks",
+          "By combining eight traditional 512-byte sectors into a single 4096-byte sector, reducing redundant headers and sector gaps",
+          "By eliminating Error Correction Code (ECC) fields completely",
+          "By replacing Logical Block Addressing (LBA) with CHS addressing"
+        ],
+        answer: 1,
+        explanation: "Advanced Format (AF) combines eight 512-byte sectors into one 4096-byte (4K) sector, reducing redundant headers and gaps while allowing longer, stronger ECC fields."
+      },
+      {
+        q: "3. Which technique do modern HDDs use to group tracks into zones so that outer tracks with larger circumferences can hold more sectors than inner tracks?",
+        options: [
+          "Wear leveling",
+          "Zoned Bit Recording (ZBR)",
+          "512-byte Emulation (512e)",
+          "Copy-on-Write (CoW)"
+        ],
+        answer: 1,
+        explanation: "Zoned Bit Recording (ZBR), or multiple zone recording, groups tracks into zones by proximity to the center so outer tracks store more sectors, maximizing disk capacity."
+      },
+      {
+        q: "4. Using the standard disk capacity formula, what is the capacity of a disk with 1,000,000 LBAs and a block size of 4,096 bytes?",
+        options: [
+          "512,000,000 bytes (512 MB)",
+          "4,096,000,000 bytes (approx. 4.096 GB)",
+          "40,960,000 bytes (40.96 MB)",
+          "1,024,000,000 bytes (1.024 GB)"
+        ],
+        answer: 1,
+        explanation: "Disk Capacity = Total Number of LBAs × Block Size. 1,000,000 × 4,096 bytes = 4,096,000,000 bytes (approx. 4.096 GB in decimal prefixes)."
+      },
+      {
+        q: "5. Why does the TRIM command pose a major challenge for digital forensic investigators examining Solid-State Drives (SSDs)?",
+        options: [
+          "It encrypts the NAND flash chips with a random 256-bit key",
+          "It informs the SSD which blocks are no longer in use so Garbage Collection can internally erase them, often making deleted files irretrievable",
+          "It disables the Flash Translation Layer (FTL) permanently",
+          "It converts non-volatile NAND memory into volatile DRAM"
+        ],
+        answer: 1,
+        explanation: "TRIM notifies the SSD of freed blocks (e.g., deleted files), allowing Garbage Collection to erase them internally, which makes recovering deleted data far harder than on HDDs."
+      },
+      {
+        q: "6. In an SSD, what is the role of the Flash Translation Layer (FTL) inside the SSD controller?",
+        options: [
+          "It provides a physical PCIe connection to the CPU",
+          "It maps Logical Block Addresses (LBAs) from the host OS to Physical Block Addresses (PBAs) on the NAND flash",
+          "It stores volatile cache data while the system is powered off",
+          "It converts FAT32 partitions into NTFS partitions"
+        ],
+        answer: 1,
+        explanation: "The FTL abstracts physical NAND locations by mapping host LBAs to PBAs because NAND flash cannot be overwritten in place and must be erased in blocks first."
+      },
+      {
+        q: "7. Which disk interface protocol was specifically designed from the ground up to access SSDs over the PCIe bus with low latency and high parallelism, replacing older protocols like AHCI?",
+        options: [
+          "SATA III",
+          "Parallel SCSI",
+          "NVMe (Non-Volatile Memory Express)",
+          "PATA/IDE"
+        ],
+        answer: 2,
+        explanation: "NVMe is a logical device interface specification built specifically for PCIe-connected SSDs, delivering much higher throughput and lower latency than AHCI."
+      },
+      {
+        q: "8. Why are clusters on a file system numbered starting from Cluster 2?",
+        options: [
+          "Clusters 0 and 1 are always marked as bad sectors by the manufacturer",
+          "Clusters 0 and 1 are reserved for file system metadata",
+          "Cluster 0 is used for RAM slack and Cluster 1 is used for Drive slack",
+          "Because 16-bit addressing cannot represent 0 or 1"
+        ],
+        answer: 1,
+        explanation: "Clusters are numbered starting from Cluster 2 because Clusters 0 and 1 are reserved for file system metadata."
+      },
+      {
+        q: "9. What is the difference between RAM slack and Drive slack?",
+        options: [
+          "RAM slack is unused memory in DRAM; Drive slack is unallocated partitions on an HDD",
+          "RAM slack is the space from the end of a file to the end of its last sector; Drive slack is the space from the end of that last sector to the end of the cluster",
+          "RAM slack only occurs on SSDs; Drive slack only occurs on HDDs",
+          "RAM slack is caused by lost clusters; Drive slack is caused by bad sectors"
+        ],
+        answer: 1,
+        explanation: "RAM slack spans from the end of the file to the end of the last sector of the file, while Drive slack spans from the end of that last sector to the end of the last cluster."
+      },
+      {
+        q: "10. What is a 'lost cluster' in a FAT file system, and which built-in Windows utility can detect it?",
+        options: [
+          "A physically damaged platter sector; detected by DiskPart",
+          "A cluster marked as 'in use' in the FAT but not linked to any file; detected by Chkdsk.exe",
+          "An encrypted cluster created by EFS; detected by Cipher",
+          "A cluster hidden in the inter-partition gap; detected by WinHex"
+        ],
+        answer: 1,
+        explanation: "A lost (orphan) cluster is a logical error where FAT marks a cluster as used without assigning it to a file. Chkdsk.exe scans for lost clusters and bad sectors."
+      },
+      {
+        q: "11. What are the three structural components and exact byte sizes that make up a standard 512-byte Master Boot Record (MBR)?",
+        options: [
+          "446 bytes Master Boot Code, 64 bytes Partition Table, 2-4 bytes Disk Signature",
+          "256 bytes Master Boot Code, 256 bytes Partition Table",
+          "400 bytes Partition Table, 100 bytes Boot Code, 12 bytes CRC32 Checksum",
+          "500 bytes Bootloader, 12 bytes GUID"
+        ],
+        answer: 0,
+        explanation: "The module breaks down the 512-byte MBR into the Master Boot Code/bootstrap (446 bytes), the Partition Table (64 bytes, supporting up to 4 primary partitions), and the Disk Signature at the end."
+      },
+      {
+        q: "12. Which Linux command correctly backs up the Master Boot Record (MBR) of /dev/sda to a file named mbr.backup?",
+        options: [
+          "dd if=mbr.backup of=/dev/sda bs=512 count=1",
+          "dd if=/dev/sda of=mbr.backup bs=512 count=1",
+          "tune2fs -j /dev/sda > mbr.backup",
+          "fls /dev/sda bs=4096 count=1"
+        ],
+        answer: 1,
+        explanation: "Using dd with if=/dev/sda (input file), of=mbr.backup (output file), bs=512 (block size of MBR), and count=1 (1 block) backs up the MBR."
+      },
+      {
+        q: "13. Where is the BIOS Parameter Block (BPB) located, and what is its primary function?",
+        options: [
+          "At LBA 34; it stores the backup GPT header",
+          "At sector 1 in the Volume Boot Record (VBR); it describes the physical layout of the volume (BPS, SPC, etc.) so the OS and BIOS can understand the file system",
+          "Inside the $LogFile; it records NTFS transaction journals",
+          "Inside the CMOS chip; it stores the system clock"
+        ],
+        answer: 1,
+        explanation: "The BPB sits in the Volume Boot Record (VBR) and stores critical volume layout parameters (bytes per sector, sectors per cluster, hidden sectors, etc.) to help the OS and BIOS load the bootloader."
+      },
+      {
+        q: "14. In a GUID Partition Table (GPT) disk layout using 512-byte sectors, what is stored at LBA 0, LBA 1, LBA 2, and LBA 34?",
+        options: [
+          "LBA 0: GPT Header, LBA 1: Protective MBR, LBA 2: First Usable Sector, LBA 34: Backup GPT",
+          "LBA 0: Protective MBR, LBA 1: GPT Header, LBA 2: Partition Entry Array, LBA 34: First Usable Sector",
+          "LBA 0: VBR, LBA 1: BPB, LBA 2: MFT, LBA 34: MFT Mirror",
+          "LBA 0: Bootmgr, LBA 1: BCD, LBA 2: Winload.exe, LBA 34: Ntoskrnl.exe"
+        ],
+        answer: 1,
+        explanation: "In GPT, LBA 0 holds the protective MBR, LBA 1 holds the GPT header, LBA 2 starts the 16,384-byte Partition Entry Array, and LBA 34 is the first usable sector."
+      },
+      {
+        q: "15. How does a Warm Boot (Soft Boot) differ from a Cold Boot (Hard Boot)?",
+        options: [
+          "A Warm Boot completely cuts power to the motherboard before restarting",
+          "A Warm Boot restarts the computer via the OS while powered on and skips the Power-On Self-Test (POST)",
+          "A Warm Boot only loads the BIOS and never loads the OS kernel",
+          "A Warm Boot clears the GUID Partition Table"
+        ],
+        answer: 1,
+        explanation: "Warm booting restarts an already powered-on system via the OS and is faster because it does not perform POST."
+      },
+      {
+        q: "16. During the Windows BIOS-MBR boot process, which component is triggered by Bootmgr.exe to load the OS kernel (ntoskrnl.exe), hal.dll, and the SYSTEM registry hive?",
+        options: [
+          "SMSS.exe",
+          "Winload.exe",
+          "Winlogon.exe",
+          "LSASS.exe"
+        ],
+        answer: 1,
+        explanation: "MBR triggers Bootmgr.exe, which locates and triggers Winload.exe on the boot partition to load ntoskrnl.exe, hal.dll, BOOT_START drivers, and the SYSTEM hive."
+      },
+      {
+        q: "17. What is the correct order of the five phases in the Windows UEFI-GPT boot process?",
+        options: [
+          "POST → MBR → BCD → Kernel → User Space",
+          "Security (SEC) → Pre-EFI Initialization (PEI) → Driver Execution Environment (DXE) → Boot Device Selection (BDS) → Runtime",
+          "PEI → SEC → BDS → DXE → Runtime",
+          "Boot ROM → LLB → iBoot → AuxKC → Kernel"
+        ],
+        answer: 1,
+        explanation: "The five UEFI boot phases occur in order: Security (SEC), Pre-EFI Initialization (PEI), Driver Execution Environment (DXE), Boot Device Selection (BDS), and Runtime."
+      },
+      {
+        q: "18. Which Windows PowerShell forensic cmdlet can analyze the first sector of a hard drive to determine whether it is formatted with MBR or GPT and parse it automatically?",
+        options: [
+          "Get-ForensicGuidPartitionTable",
+          "Get-ForensicBootSector",
+          "Get-MBR",
+          "diskpart detail disk"
+        ],
+        answer: 1,
+        explanation: "Get-ForensicBootSector acts as a substitute for both Get-ForensicMasterBootRecord and Get-ForensicGuidPartitionTable by checking sector 0 and parsing accordingly."
+      },
+      {
+        q: "19. On a GPT disk, what does the UEFI specification state if all fields in a partition entry have zeroed values?",
+        options: [
+          "The partition is hidden and can be recovered with DiskPart",
+          "The entry is not in use, and data recovery from that deleted GUID partition entry is not possible",
+          "The partition is an active Linux swap partition",
+          "The protective MBR has been corrupted"
+        ],
+        answer: 1,
+        explanation: "Per the UEFI specification, if all fields in a GPT partition entry are zeroed, the entry is unused and recovery from that deleted GUID partition entry is not possible."
+      },
+      {
+        q: "20. In an Apple Silicon-based macOS boot process, which file signed by the Secure Enclave Processor defines the user's boot configuration (Full, Reduced, or Permissive security) and runtime security policies?",
+        options: [
+          "boot.efi",
+          "LocalPolicy",
+          "Image4",
+          "/etc/inittab"
+        ],
+        answer: 1,
+        explanation: "On Apple Silicon Macs, the Low-Level Bootstrap (LLB) loads the LocalPolicy file signed by the Secure Enclave Processor, which defines Full, Reduced, or Permissive security and runtime policies."
+      },
+      {
+        q: "21. During the Linux boot process, what is the purpose of the 'initrd' image loaded during the Bootloader Stage?",
+        options: [
+          "It permanently replaces the ext4 root file system",
+          "It provides a temporary virtual root file system that executes linuxrc to load necessary drivers/modules before mounting the real root file system",
+          "It stores the CMOS hardware configuration",
+          "It verifies the Windows Boot Configuration Data (BCD)"
+        ],
+        answer: 1,
+        explanation: "The initrd (initial RAMdisk) is a temporary virtual file system that runs linuxrc to prepare and mount the actual root file system, after which initrd is removed."
+      },
+      {
+        q: "22. According to Table 3.5, what is the maximum volume size supported by FAT12, FAT16, and FAT32 respectively?",
+        options: [
+          "FAT12: 4 MB, FAT16: 2 GB, FAT32: 1 TB",
+          "FAT12: 16 MB, FAT16: 4 GB, FAT32: 2 TB",
+          "FAT12: 32 MB, FAT16: 16 GB, FAT32: 16 TB",
+          "FAT12: 16 MB, FAT16: 32 GB, FAT32: 1 EiB"
+        ],
+        answer: 1,
+        explanation: "FAT12 supports up to 16 MB, FAT16 supports up to 4 GB, and FAT32 supports up to 2 TB."
+      },
+      {
+        q: "23. Which NTFS system file is used specifically for file system recovery purposes by logging changes/modifications?",
+        options: [
+          "$BadClus",
+          "$LogFile",
+          "$Bitmap",
+          "$Upcase"
+        ],
+        answer: 1,
+        explanation: "$LogFile is used by NTFS for recovery purposes after crashes, whereas $BadClus tracks bad clusters, $Bitmap tracks cluster allocation, and $Upcase converts characters to uppercase Unicode."
+      },
+      {
+        q: "24. In Windows Encrypting File System (EFS), how do the EFS Driver and the EFS File System Runtime Library (FSRTL) communicate?",
+        options: [
+          "Directly via shared user-mode RAM",
+          "Through the NTFS file control callout mechanism",
+          "Over an encrypted TCP/IP loopback socket",
+          "Through the Windows Registry $Secure hive"
+        ],
+        answer: 1,
+        explanation: "The EFS driver and EFS FSRTL act as a single component but never communicate directly; they communicate using the NTFS file control callout mechanism."
+      },
+      {
+        q: "25. In the Linux Filesystem Hierarchy Standard (FHS), which directory stores variable data such as system logs and spool files?",
+        options: [
+          "/etc",
+          "/var",
+          "/proc",
+          "/opt"
+        ],
+        answer: 1,
+        explanation: "In FHS, /var holds variable data (logs, spool files), /etc holds host-specific configuration files, /proc is a virtual file system for process/kernel info, and /opt holds add-on application packages."
+      },
+      {
+        q: "26. What is the magic number stored in the superblock of an ext2 file system to allow mounting software to verify it?",
+        options: [
+          "0x29",
+          "0x80",
+          "0xEF53",
+          "0x55AA"
+        ],
+        answer: 2,
+        explanation: "The ext2 superblock uses the magic number 0xEF53 so mounting software can verify the file system."
+      },
+      {
+        q: "27. Which Linux command converts an existing ext2 partition (e.g., /dev/hda5) to an ext3 journaling file system without reformatting?",
+        options: [
+          "chkdsk /dev/hda5",
+          "/sbin/tune2fs -j /dev/hda5",
+          "dd if=/dev/hda5 of=ext3.img",
+          "fsstat -j /dev/hda5"
+        ],
+        answer: 1,
+        explanation: "The command /sbin/tune2fs -j <partition-name> adds a journal to an ext2 partition, converting it to ext3 without repartitioning or losing data."
+      },
+      {
+        q: "28. Which feature introduced in ext4 replaces the traditional block mapping scheme of ext2/ext3 to improve performance and reduce fragmentation, and what is ext4's maximum volume size?",
+        options: [
+          "Inode tables; 32 TB",
+          "Extents; approximately 1 EiB (exbibyte)",
+          "Alternate Data Streams; 16 TB",
+          "Copy-on-Write; 2 TB"
+        ],
+        answer: 1,
+        explanation: "ext4 introduces extents (replacing block mapping) to reduce fragmentation and boost performance, supporting individual files up to 16 TB and volumes up to ~1 EiB."
+      },
+      {
+        q: "29. Why is Apple File System (APFS) not recommended for traditional spinning Hard Disk Drives (HDDs)?",
+        options: [
+          "It only supports 16-bit allocation tables",
+          "Due to its copy-on-write feature and fragmentation of copied files, along with its design being optimized for flash/SSD storage",
+          "It cannot support filenames longer than 8 characters",
+          "It lacks support for TRIM and encryption"
+        ],
+        answer: 1,
+        explanation: "APFS is designed for flash/SSD storage; due to its copy-on-write mechanism and resulting file fragmentation, it cannot be effectively used on mechanical HDDs."
+      },
+      {
+        q: "30. In The Sleuth Kit (TSK), which command-line tool is used for volume system analysis (examining disk layouts and partitions), and which tools are used for file system analysis?",
+        options: [
+          "Volume: fls; File system: mmls and img_stat",
+          "Volume: mmls; File system: fls and fsstat",
+          "Volume: img_stat; File system: PhotoRec and STIX",
+          "Volume: WinHex; File system: tune2fs"
+        ],
+        answer: 1,
+        explanation: "In TSK, mmls examines disk layouts and partitions (volume system analysis), fls and fsstat investigate file system data, and img_stat processes raw or forensic disk images."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

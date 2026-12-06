@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 4: Data Acquisition Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 4 Quiz</h1>
+      <p>Data Acquisition | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. According to the Rules of Thumb for Data Acquisition, why should at least two forensic copies of the original media be created?",
+        options: [
+          "One for the suspect's attorney and one for the IT department",
+          "A working copy for analysis and examination, and a master copy preserved as a pristine reference for verification or legal disclosure",
+          "One compressed copy in E01 format and one encrypted copy in BitLocker",
+          "One for volatile RAM data and one for non-volatile disk data"
+        ],
+        answer: 1,
+        explanation: "At least two forensic copies should be made: a working copy used for analysis/examination and a master copy preserved untouched as a pristine reference for verification or legal disclosure."
+      },
+      {
+        q: "2. In which scenario is Live Acquisition strictly preferred over Dead Acquisition?",
+        options: [
+          "When examining a powered-off smartphone seized in a fraud case",
+          "When capturing encryption keys, active network connections, in-memory malware, or unencrypted containers that re-encrypt upon shutdown",
+          "When cloning a physically damaged legacy hard drive using a Tableau TX1",
+          "When sanitizing a target drive before imaging"
+        ],
+        answer: 1,
+        explanation: "Live acquisition collects volatile data from a powered-on system (RAM, encryption keys, active sessions, in-memory rootkits, and containers that automatically encrypt upon shutdown)."
+      },
+      {
+        q: "3. Which of the following is categorized as volatile NETWORK data rather than volatile SYSTEM data?",
+        options: [
+          "Command-line history and clipboard contents",
+          "Running processes and loaded DLLs",
+          "ARP cache entries, routing configurations, and active network connections",
+          "System uptime and startup configurations"
+        ],
+        answer: 2,
+        explanation: "Volatile network data includes active network connections, open ports, routing configurations, ARP cache entries, shared files, and recently accessed network services."
+      },
+      {
+        q: "4. Which RFC standard outlines the 'Order of Volatility' guidelines for evidence collection and archiving?",
+        options: [
+          "RFC 1918",
+          "RFC 3227",
+          "RFC 2822",
+          "RFC 4122"
+        ],
+        answer: 1,
+        explanation: "RFC 3227 (Guidelines for Evidence Collection and Archiving) defines the Order of Volatility so investigators capture the most transient data first."
+      },
+      {
+        q: "5. According to Table 4.1 (Order of Volatility), which sequence correctly orders data from MOST volatile to LEAST volatile?",
+        options: [
+          "Disk Storage → Main Memory (RAM) → Registers/Cache → Archival Media",
+          "Registers/Cache → Main Memory (RAM) → Temporary System Files → Disk Storage → Remote Logging Data → Physical Configuration → Archival Media",
+          "Main Memory (RAM) → Registers/Cache → Remote Logging Data → Disk Storage → Archival Media",
+          "Temporary System Files → Main Memory (RAM) → Registers/Cache → Physical Configuration"
+        ],
+        answer: 1,
+        explanation: "The Order of Volatility progresses from Registers/Cache (nanoseconds) → Main Memory/RAM → Temporary System Files → Disk Storage → Remote Logging Data → Physical Configuration → Archival Media (years)."
+      },
+      {
+        q: "6. What is the key advantage of a Hardware Write Blocker (such as a Tableau Forensic Bridge or CRU Wiebetech Forensic ComboDock) over a Software Write Blocker?",
+        options: [
+          "Hardware write blockers work independently of the operating system, providing a tamper-proof solution unaffected by OS instability",
+          "Hardware write blockers automatically decrypt BitLocker volumes",
+          "Hardware write blockers are the only option for virtual machines",
+          "Hardware write blockers compress disk images on the fly"
+        ],
+        answer: 0,
+        explanation: "Hardware write blockers sit physically between the workstation and storage device, operating independently of the OS, whereas software write blockers depend on OS stability."
+      },
+      {
+        q: "7. An investigator needs to extract only Microsoft Outlook .pst and .ost files from an enterprise RAID array where a full disk image is impractical. Which acquisition method should they use?",
+        options: [
+          "Bit-stream disk-to-disk cloning",
+          "Logical acquisition",
+          "Dead acquisition",
+          "RAW dd imaging"
+        ],
+        answer: 1,
+        explanation: "Logical acquisition targets specific allocated files (like .pst/.ost archives or select database records) when time is limited or a full image is impractical, though it does not capture deleted or unallocated space."
+      },
+      {
+        q: "8. How does Sparse Acquisition differ from Logical Acquisition?",
+        options: [
+          "Sparse acquisition clones the entire physical drive sector-by-sector",
+          "Sparse acquisition extends logical acquisition by also capturing fragments of unallocated or deleted data without imaging the entire disk",
+          "Sparse acquisition only captures volatile RAM",
+          "Sparse acquisition requires physical destruction of the source drive"
+        ],
+        answer: 1,
+        explanation: "Sparse acquisition captures active files plus fragments of unallocated/deleted data (e.g., recovering deleted server logs) without requiring a full disk image."
+      },
+      {
+        q: "9. When is Bit-Stream Disk-to-Disk (Cloning) typically chosen over Bit-Stream Disk-to-Image-File?",
+        options: [
+          "When the investigator needs to upload the image directly to cloud storage",
+          "When imaging is not feasible—such as with certain legacy hardware—or when immediate access to a physical duplicate is required",
+          "When the target drive is smaller than the source drive",
+          "When the investigator only wants allocated user documents"
+        ],
+        answer: 1,
+        explanation: "Disk-to-disk cloning (using tools like Tableau TX1, Atola TaskForce, or SafeBack) is used when imaging isn't feasible (e.g., legacy hardware) or an immediate physical duplicate is needed."
+      },
+      {
+        q: "10. Which of the following is a primary DISADVANTAGE of the RAW (dd) forensic image format?",
+        options: [
+          "It is proprietary and locked to a single vendor",
+          "It lacks built-in compression and metadata, requiring storage space equal to the original media",
+          "It cannot be read by open-source tools",
+          "It automatically halts if it encounters minor data read errors"
+        ],
+        answer: 1,
+        explanation: "RAW (dd) format does not support built-in compression or embedded metadata (requiring separate log files and storage equal to the full source media), and open-source tools may miss marginal/bad sectors."
+      },
+      {
+        q: "11. What is a common limitation of proprietary forensic image formats like the Expert Witness Format (E01)?",
+        options: [
+          "They do not support compression or integrity verification",
+          "They cannot store metadata inside the image file",
+          "Their vendor-specific nature can hinder interoperability, and most tools restrict segmented files to a maximum of 2 GB per segment",
+          "They only work on Linux ext4 partitions"
+        ],
+        answer: 2,
+        explanation: "While E01 supports compression, embedded metadata, and integrity checks, its vendor-specific nature can limit interoperability and segmented files are typically capped at 2 GB."
+      },
+      {
+        q: "12. In the Advanced Forensics Format (AFF), what are the .afm and .afd file extensions used for, and which two compression algorithms does AFF support?",
+        options: [
+          ".afm for segmented image data, .afd for metadata; ZIP and RAR",
+          ".afm for metadata, .afd for segmented image data; Zlib (faster) and LZMA (more efficient)",
+          ".afm for memory dumps, .afd for disk hashes; Gzip and Bzip2",
+          ".afm for master copies, .afd for working copies; AES and SHA-256"
+        ],
+        answer: 1,
+        explanation: "AFF uses .afm files for metadata and .afd files for segmented image data, supporting Zlib (faster, less efficient) and LZMA (slower, more efficient) compression."
+      },
+      {
+        q: "13. In Advanced Forensic Framework 4 (AFF4), what are the three basic object types used to organize data and metadata?",
+        options: [
+          "Sectors, Clusters, and Partitions",
+          "Volumes, Streams, and Graphs (RDF statements)",
+          "Master Copies, Working Copies, and Logs",
+          "Headers, Footers, and Checksums"
+        ],
+        answer: 1,
+        explanation: "AFF4's object-oriented structure organizes data into Volumes (indivisible blocks/segments), Streams (readable/writable data objects like images/maps), and Graphs (RDF statements for metadata)."
+      },
+      {
+        q: "14. Which AFF4 feature allows referencing allocated disk blocks without duplicating data, improving performance and reducing processing overhead?",
+        options: [
+          "Zero-copy transformations through data maps",
+          "2 GB file segmentation",
+          "LZMA block compression",
+          "Hardware write-blocking"
+        ],
+        answer: 0,
+        explanation: "AFF4 supports zero-copy transformations via data maps, which reference allocated disk blocks without duplicating data, alongside WebDAV network imaging and GUID referencing."
+      },
+      {
+        q: "15. In the 8-step Data Acquisition Methodology, which step should be performed IMMEDIATELY BEFORE acquiring non-volatile data (Step 6)?",
+        options: [
+          "Validate data acquisition",
+          "Enable write protection on the evidence media",
+          "Plan for contingency",
+          "Select the data acquisition tool"
+        ],
+        answer: 1,
+        explanation: "The 8 steps are: (1) Determine method, (2) Select tool, (3) Sanitize target media, (4) Acquire volatile data, (5) Enable write protection on evidence media, (6) Acquire non-volatile data, (7) Plan for contingency, (8) Validate data acquisition."
+      },
+      {
+        q: "16. Under Step 2 (Select the Data Acquisition Tool), what is a 'qualified bit-stream copy' that a forensic imaging tool is MANDATED to create?",
+        options: [
+          "A compressed logical copy of only the user's home directory",
+          "A duplicate of the source media except in identified areas where I/O errors occurred while accessing the source media",
+          "A copy verified by at least two different hash algorithms",
+          "A bit-stream copy that automatically skips unallocated space"
+        ],
+        answer: 1,
+        explanation: "A mandatory requirement for forensic imaging tools is creating a qualified bit-stream copy—a complete duplicate except in specifically identified/logged areas where I/O errors occurred."
+      },
+      {
+        q: "17. Which of the following is classified as an OPTIONAL (desirable) requirement rather than a MANDATORY requirement for a disk imaging tool?",
+        options: [
+          "The tool must not alter or modify the original content",
+          "The tool must log I/O errors in an accessible and readable form",
+          "The tool should divide the bit-stream copy into blocks and compute/compare hash values for each individual block",
+          "The tool must alert the user if the destination is smaller than the source"
+        ],
+        answer: 2,
+        explanation: "Not altering original content, logging I/O errors, and alerting when destination < source are mandatory. Dividing the bit-stream into blocks for per-block hashing is listed as an optional requirement."
+      },
+      {
+        q: "18. Why is standard hard drive formatting or deleting partitions insufficient to sanitize target media before forensic reuse?",
+        options: [
+          "Formatting takes longer than 7-pass overwriting",
+          "The underlying data physically remains on the drive until overwritten with sequential zeroes, ones, or random patterns",
+          "Formatting locks the Host Protected Area (HPA)",
+          "Formatting converts the drive from MBR to GPT"
+        ],
+        answer: 1,
+        explanation: "Formatting or deleting partitions does not completely erase file data; residual data physically remains and could contaminate new forensic acquisitions unless overwritten."
+      },
+      {
+        q: "19. Which data sanitization standard uses 7 passes: six passes of alternating 0x00 and 0xFF, followed by 0xAA on the 7th pass?",
+        options: [
+          "US DoD 5220.22-M (ECE)",
+          "German VSITR",
+          "Russian GOST R 50739-95",
+          "American NAVSO P-5239-26 (MFM)"
+        ],
+        answer: 1,
+        explanation: "German VSITR uses 7 passes: six alternating passes of 0x00 and 0xFF, and a final 7th pass of 0xAA."
+      },
+      {
+        q: "20. Which sanitization standard performs only 2 passes—writing zeroes in the first pass and random bytes in the second pass—without requiring a verification step?",
+        options: [
+          "NCSC-TG-025",
+          "NSA 130-1",
+          "Russian GOST R 50739-95",
+          "Canadian CSEC ITSG-06"
+        ],
+        answer: 2,
+        explanation: "Russian GOST R 50739-95 is a 2-pass wiping technique (zeroes first, random bytes second) with no verification step."
+      },
+      {
+        q: "21. Under NIST SP 800-88, which sanitization method uses physical or logical techniques to make target data recovery infeasible even with state-of-the-art laboratory techniques, while still allowing the media to be reused?",
+        options: [
+          "Clear",
+          "Purge",
+          "Destroy",
+          "Format"
+        ],
+        answer: 1,
+        explanation: "In NIST SP 800-88, Clear uses standard logical read/write commands, Purge makes lab recovery infeasible while keeping media potentially reusable, and Destroy renders the media unusable for storage."
+      },
+      {
+        q: "22. Which Windows volatile memory acquisition tool runs from a USB flash drive with no installation, bypasses active anti-debugging/anti-dumping mechanisms, and saves RAM images in .mem format?",
+        options: [
+          "LiME",
+          "Belkasoft Live RAM Capturer",
+          "FTK Imager",
+          "SafeBack"
+        ],
+        answer: 1,
+        explanation: "Belkasoft Live RAM Capturer is a small-footprint, zero-install Windows tool with 32/64-bit kernel drivers that bypasses anti-debugging/anti-dumping and outputs .mem files."
+      },
+      {
+        q: "23. When using LiME to acquire RAM from a Linux machine, which command loads the compiled kernel module to dump memory?",
+        options: [
+          "dd if=/dev/mem of=ram.lime bs=4096",
+          "insmod lime-<kernel_module>.ko \"path=<directory> format=lime\"",
+          "modprobe lime --dump /tmp/ram.mem",
+          "Get-FileHash -Algorithm SHA256 lime.ko"
+        ],
+        answer: 1,
+        explanation: "After compiling LiME for the target Linux kernel, investigators execute: insmod lime-<kernel_module>.ko \"path=<directory> format=lime\"."
+      },
+      {
+        q: "24. In Linux, what do the 'skip' and 'seek' parameters control in the dd command syntax (dd if=<source> of=<target> bs=<size> skip= seek= conv=)?",
+        options: [
+          "skip sets the compression ratio; seek sets the hash algorithm",
+          "skip specifies the number of blocks to skip at the start of input; seek specifies the number of blocks to skip at the start of output",
+          "skip ignores bad sectors; seek verifies the output hash",
+          "skip stops after a set number of blocks; seek rewinds a tape drive"
+        ],
+        answer: 1,
+        explanation: "In dd syntax, skip= defines how many blocks to skip at the start of the input (if), while seek= defines how many blocks to skip at the start of the output (of)."
+      },
+      {
+        q: "25. Which bootable forensic environment is cited in Step 6 for acquiring non-volatile data during a live acquisition via USB?",
+        options: [
+          "CAINE (Computer Aided Investigative Environment)",
+          "Tableau TX1",
+          "ProDiscover",
+          "DriveSpace"
+        ],
+        answer: 0,
+        explanation: "Step 6 highlights remote tools like Netcat and bootable forensic environments such as CAINE via USB for live non-volatile acquisition."
+      },
+      {
+        q: "26. During Step 7 (Plan for Contingency), why are hardware acquisition tools like UFED Ultimate or IM Solo-4 G3 PLUS IT Enterprise recommended?",
+        options: [
+          "They automatically generate courtroom testimony reports",
+          "They can access the drive at the BIOS level to extract data, including data stored in the Host Protected Area (HPA)",
+          "They replace the need for cryptographic hashing",
+          "They convert RAW images into AFF4 graphs"
+        ],
+        answer: 1,
+        explanation: "Hardware acquisition tools like UFED Ultimate and IM Solo-4 G3 PLUS IT Enterprise can access drives at the BIOS level to capture hidden regions such as the Host Protected Area (HPA)."
+      },
+      {
+        q: "27. Which hashing algorithm produces a 160-bit (20-byte) message digest represented as a 40-digit hexadecimal number?",
+        options: [
+          "CRC-32",
+          "MD5",
+          "SHA-1",
+          "SHA-256"
+        ],
+        answer: 2,
+        explanation: "SHA-1 produces a 160-bit (20-byte) hash value displayed as a 40-character hexadecimal string. (CRC-32 is 32-bit, MD5 is 128-bit, SHA-256 is 256-bit.)"
+      },
+      {
+        q: "28. Which high-performance cryptographic hash function is described as faster than SHA-2, SHA-3, and MD5 while offering security comparable to SHA-3?",
+        options: [
+          "CRC-32",
+          "BLAKE2",
+          "SHA-1",
+          "LZMA"
+        ],
+        answer: 1,
+        explanation: "BLAKE2 is a high-performance cryptographic hash function that is faster than MD5, SHA-2, and SHA-3 while delivering security comparable to SHA-3."
+      },
+      {
+        q: "29. Which built-in Windows PowerShell cmdlet is used in Step 8.1 to compute the hash value of an evidence file for validation?",
+        options: [
+          "Get-ForensicBootSector",
+          "Get-FileHash",
+          "Verify-ImageHash",
+          "md5sum"
+        ],
+        answer: 1,
+        explanation: "Windows PowerShell provides the Get-FileHash cmdlet to compute cryptographic hash values for validating evidence integrity."
+      },
+      {
+        q: "30. In ProDiscover, which file extension stores metadata including the original media's hash value for built-in image validation?",
+        options: [
+          ".dd",
+          ".eve",
+          ".afm",
+          ".mem"
+        ],
+        answer: 1,
+        explanation: "ProDiscover's .eve files store metadata—including the original media's hash value—so the tool can automatically verify the image upon loading and alert if it is corrupt."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

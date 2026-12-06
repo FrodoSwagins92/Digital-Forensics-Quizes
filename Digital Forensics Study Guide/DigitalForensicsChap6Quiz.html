@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 6: Windows Forensics Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 6 Quiz</h1>
+      <p>Windows Forensics | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. What should a forensic investigator do BEFORE running commands to extract volatile data from a live Windows system?",
+        options: [
+          "Reboot the system into Safe Mode",
+          "Acquire or duplicate the system's memory (RAM) first, because running commands alters memory contents",
+          "Disable the Windows Event Logging service",
+          "Run chkdsk to clear lost clusters"
+        ],
+        answer: 1,
+        explanation: "Running live commands modifies the contents of RAM and can affect legal validity, so investigators should acquire/duplicate physical memory right at the beginning of the investigation."
+      },
+      {
+        q: "2. Which Windows API function retrieves the current system date and time in Coordinated Universal Time (UTC) and copies it into a SYSTEMTIME structure?",
+        options: [
+          "Get-FileHash",
+          "GetSystemTime",
+          "net statistics server",
+          "Get-ForensicBootSector"
+        ],
+        answer: 1,
+        explanation: "GetSystemTime is a Windows API function that retrieves the current UTC date and time into a SYSTEMTIME structure (year, month, day, hour, minute, second, millisecond)."
+      },
+      {
+        q: "3. Which Sysinternals command-line tool displays both locally logged-on users and users logged on remotely, and uses the -l switch to show ONLY local logons?",
+        options: [
+          "LogonSessions",
+          "PsLoggedOn",
+          "PsList",
+          "net sessions"
+        ],
+        answer: 1,
+        explanation: "PsLoggedOn shows both local and remote logons; passing the -l parameter restricts output to local logons only, and -x hides logon times."
+      },
+      {
+        q: "4. When running the LogonSessions utility on Windows, which parameter lists the processes running inside each logged-on session?",
+        options: [
+          "-c",
+          "-ct",
+          "-p",
+          "-l"
+        ],
+        answer: 2,
+        explanation: "In LogonSessions, -p lists processes running in logged-on sessions, while -c outputs CSV and -ct outputs tab-delimited values."
+      },
+      {
+        q: "5. Which built-in Windows command lists files opened remotely on a server along with the number of file locks on each file?",
+        options: [
+          "net file",
+          "nbtstat -c",
+          "dir /o:d",
+          "tasklist /svc"
+        ],
+        answer: 0,
+        explanation: "The 'net file' command lists open shared files on a server and their lock counts (and can close them using /close). NirSoft's NetworkOpenedFiles provides a GUI equivalent."
+      },
+      {
+        q: "6. Which nbtstat parameter displays the contents of the NetBIOS remote name cache table (NetBIOS name-to-IP address mappings)?",
+        options: [
+          "nbtstat -n",
+          "nbtstat -c",
+          "nbtstat -r",
+          "nbtstat -S"
+        ],
+        answer: 1,
+        explanation: "nbtstat -c shows the NetBIOS remote name cache table, -n shows locally registered names, -r shows broadcast/WINS resolution counts, and -S lists current NetBIOS sessions."
+      },
+      {
+        q: "7. Which netstat command displays all active TCP/UDP connections, listening ports, numerical addresses/ports, AND the owning Process ID (PID) for process-to-port mapping?",
+        options: [
+          "netstat -r",
+          "netstat -ano",
+          "netstat -e -s",
+          "netstat -p"
+        ],
+        answer: 1,
+        explanation: "netstat -ano combines -a (all connections and listening ports), -n (numerical addresses/ports), and -o (owning PID). netstat -r displays the IP routing table."
+      },
+      {
+        q: "8. Which tasklist switch lists all service information associated with each running process without truncation?",
+        options: [
+          "/v",
+          "/svc",
+          "/m",
+          "/fi"
+        ],
+        answer: 1,
+        explanation: "tasklist /svc displays all services hosted in each running process without truncation, whereas /v shows verbose process details."
+      },
+      {
+        q: "9. In Sysinternals Process Explorer, what are the two display modes available for the bottom sub-window when inspecting a selected process?",
+        options: [
+          "Hex mode and ASCII mode",
+          "Handle mode (open handles) and DLL mode (loaded DLLs and memory-mapped files)",
+          "Kernel mode and User mode",
+          "Volatile mode and Non-volatile mode"
+        ],
+        answer: 1,
+        explanation: "Process Explorer's top pane lists active processes, while the bottom pane toggles between Handle mode and DLL mode (and includes built-in VirusTotal integration)."
+      },
+      {
+        q: "10. Why do forensic investigators use tools like PromiscDetect on a suspected compromised Windows machine?",
+        options: [
+          "To dump password hashes from the SAM hive",
+          "To check if a network adapter (NIC) is running in promiscuous mode, which may indicate a network sniffer is active",
+          "To parse Windows Search Index .edb files",
+          "To recover deleted Volume Shadow Copies"
+        ],
+        answer: 1,
+        explanation: "Windows has no built-in icon or Control Panel indicator for promiscuous mode; PromiscDetect checks whether a NIC is in promiscuous mode (a sign of packet sniffing)."
+      },
+      {
+        q: "11. What is the Extensible Storage Engine (ESE) database also known as, and what file extension do its database files use?",
+        options: [
+          "SQLite; .db",
+          "JET Blue; .edb",
+          "OLE Compound; .doc",
+          "NTFS Stream; .ads"
+        ],
+        answer: 1,
+        explanation: "ESE is also known as JET Blue and uses the .edb file extension (e.g., Windows.edb, DataStore.edb, Active Directory, and Exchange databases)."
+      },
+      {
+        q: "12. How did the Windows Search Index storage format change in Windows 11 compared to Windows Vista through Windows 10?",
+        options: [
+          "It moved from SQLite to ESE (.edb)",
+          "It moved from ESE (Windows.edb) to SQLite using two files: Windows.db and Windows-gather.db",
+          "Windows 11 removed the Search Index completely",
+          "It moved into the C:\\Windows\\Prefetch directory"
+        ],
+        answer: 1,
+        explanation: "From Vista through Windows 10, Windows Search Index used ESE (Windows.edb). In Windows 11, it switched to SQLite with two files: Windows.db and Windows-gather.db."
+      },
+      {
+        q: "13. Which NirSoft utility allows investigators to list all drive letter assignments on a Windows system—including local, network, and USB drives—even if they are NOT currently plugged in?",
+        options: [
+          "ESEDatabaseView",
+          "DriveLetterView",
+          "NetworkOpenedFiles",
+          "WinPrefetchView"
+        ],
+        answer: 1,
+        explanation: "DriveLetterView lists all local, remote network, and USB drive letter assignments even when the external devices are disconnected."
+      },
+      {
+        q: "14. Which Microsoft utility is used to quickly analyze Windows crash dump (BSOD) files, generate a summary, and alert the investigator if the dump file is corrupted?",
+        options: [
+          "ProcDump",
+          "DumpChk",
+          "Userdump.exe",
+          "adplus.vbs"
+        ],
+        answer: 1,
+        explanation: "DumpChk (DumpChk [-y SymbolPath] DumpFile) summarizes crash dump files and verifies whether they are readable or corrupted."
+      },
+      {
+        q: "15. When performing memory forensics with the Volatility Framework, which plugin is used FIRST to identify the suggested OS profile of a RAM dump?",
+        options: [
+          "pslist",
+          "imageinfo (or kdbgscan)",
+          "pstree",
+          "malfind"
+        ],
+        answer: 1,
+        explanation: "The imageinfo plugin (or kdbgscan) inspects kernel debugger data blocks to suggest the OS profile needed for subsequent plugins like pslist, pstree, and malfind."
+      },
+      {
+        q: "16. In Volatility, which plugin identifies hidden processes or injected code/DLLs in user-mode memory by looking for memory regions with EXECUTE_READWRITE permissions?",
+        options: [
+          "imageinfo",
+          "pslist",
+          "pstree",
+          "malfind"
+        ],
+        answer: 3,
+        explanation: "The malfind plugin detects hidden processes and injected code/DLLs in user-mode memory, flagging regions with EXECUTE_READWRITE permissions."
+      },
+      {
+        q: "17. With respect to data persistence, which Windows Registry hives are NON-VOLATILE (stored on the hard drive)?",
+        options: [
+          "HKEY_CLASSES_ROOT and HKEY_CURRENT_USER",
+          "HKEY_LOCAL_MACHINE and HKEY_USERS",
+          "HKEY_CURRENT_CONFIG and HKEY_CLASSES_ROOT",
+          "All five root hives are strictly volatile"
+        ],
+        answer: 1,
+        explanation: "HKEY_LOCAL_MACHINE (HKLM) and HKEY_USERS (HKU) are non-volatile hives stored on disk; HKCR, HKCU, and HKCC are volatile hives."
+      },
+      {
+        q: "18. Where are the static Windows Registry hive files (SAM, Security, Software, System, Default) located on disk?",
+        options: [
+          "C:\\Windows\\Prefetch",
+          "C:\\Windows\\System32\\config",
+          "C:\\ProgramData\\Microsoft\\Search",
+          "C:\\System Volume Information"
+        ],
+        answer: 1,
+        explanation: "For static registry analysis, the core registry hive files are located in C:\\Windows\\System32\\config."
+      },
+      {
+        q: "19. Within a Windows Registry hive file, which type of cell contains Registry key information, offsets to other cells, and the LastWrite timestamp for the key?",
+        options: [
+          "Value cell",
+          "Key cell",
+          "Subkey list cell",
+          "Security descriptor cell"
+        ],
+        answer: 1,
+        explanation: "A Key cell stores registry key information, offsets to other cells, and the key's LastWrite time."
+      },
+      {
+        q: "20. In a Windows Prefetch (.pf) file, what do the DWORD values at offset 120 and offset 144 represent?",
+        options: [
+          "Offset 120: File size; Offset 144: User SID",
+          "Offset 120: Last time the application was run (in UTC); Offset 144: Number of times the application has been launched",
+          "Offset 120: First installation date; Offset 144: Process ID (PID)",
+          "Offset 120: Application hash; Offset 144: Prefetcher status flag"
+        ],
+        answer: 1,
+        explanation: "In a .pf file, the DWORD at offset 120 stores the last execution timestamp in UTC, and the DWORD at offset 144 stores the run count (number of times launched)."
+      },
+      {
+        q: "21. In the Registry key PrefetchParameters, what does an EnablePrefetcher value of '3' indicate?",
+        options: [
+          "Prefetching is completely disabled",
+          "Only application prefetching is enabled",
+          "Only boot prefetching is enabled",
+          "Both application and boot prefetching are enabled"
+        ],
+        answer: 3,
+        explanation: "EnablePrefetcher values: 0 = disabled, 1 = application prefetching only, 2 = boot prefetching only, 3 = both application and boot prefetching enabled."
+      },
+      {
+        q: "22. Which command displays available Volume Shadow Copies on a Windows system, and what is a key limitation of Shadow Copies noted in the module?",
+        options: [
+          "vssadmin list shadows; they are stored on the same disk as the original data, making them vulnerable to disk failure",
+          "shadowview /all; they are stored only in volatile RAM",
+          "vssadmin create shadow; they cannot be created while the system is running",
+          "dir /vss; they only back up browser cookies"
+        ],
+        answer: 0,
+        explanation: "vssadmin list shadows lists available shadow copies (and tools like ShadowExplorer browse them). Because they reside on the same disk as the original data, they are vulnerable to disk failure."
+      },
+      {
+        q: "23. Where are Windows shortcut (.lnk) files for recently accessed items stored, and why are they forensically valuable?",
+        options: [
+          "C:\\Windows\\System32\\config; they store user password hashes",
+          "C:\\Users\\<User>\\AppData\\Roaming\\Microsoft\\Windows\\Recent; they contain their own MAC times plus the target file's MAC times, original path, size, and attributes even if the target file is deleted",
+          "C:\\Windows\\Prefetch; they store the first 10 seconds of boot data",
+          "C:\\ProgramData\\Recent; they store active TCP connections"
+        ],
+        answer: 1,
+        explanation: "LNK files in AppData\\Roaming\\Microsoft\\Windows\\Recent preserve metadata (MAC times, original path, size, attributes) about local or remote files even after the original file no longer exists."
+      },
+      {
+        q: "24. What is the difference between AutomaticDestinations and CustomDestinations Jump List files in Windows?",
+        options: [
+          "AutomaticDestinations are created when a user accesses a program pinned to the taskbar; CustomDestinations are created when a user pins a file or application to the taskbar",
+          "AutomaticDestinations store browser history; CustomDestinations store downloaded executables",
+          "AutomaticDestinations are volatile; CustomDestinations are stored in the SAM hive",
+          "AutomaticDestinations use 8-digit hashes; CustomDestinations use 64-digit SHA-256 hashes"
+        ],
+        answer: 0,
+        explanation: "Both reside under AppData\\Roaming\\Microsoft\\Windows\\Recent and use a 16-digit hex AppID (calculated from the application path). AutomaticDestinations track accessed pinned programs, while CustomDestinations track pinned files/apps."
+      },
+      {
+        q: "25. In Mozilla Firefox on Windows, which two SQLite database files store Cookies and Browsing History respectively?",
+        options: [
+          "Network\\Cookies and History",
+          "cookies.sqlite and places.sqlite",
+          "WebCache.edb and history.dat",
+          "Windows.db and Windows-gather.db"
+        ],
+        answer: 1,
+        explanation: "Firefox stores cookies in cookies.sqlite and browsing history in places.sqlite inside AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\XXXXXXXX.default."
+      },
+      {
+        q: "26. Which NirSoft tool collects browsing history from multiple browsers (Edge, Firefox, Chrome, IE, Opera) across all user accounts or external hard drives and displays it in a single table?",
+        options: [
+          "ChromeHistoryView",
+          "BrowsingHistoryView",
+          "IECacheView",
+          "MozillaHistoryView"
+        ],
+        answer: 1,
+        explanation: "BrowsingHistoryView aggregates browsing history from Edge, Firefox, Chrome, IE, and Opera into a single table and can read from all user profiles or external drives."
+      },
+      {
+        q: "27. In Windows System Restore Points, what is the purpose of the Rp.log file and where is it stored?",
+        options: [
+          "It logs browser downloads; stored in C:\\Users\\Downloads",
+          "It records the restore point type, triggering event description (e.g., software/driver install), and 64-bit FILETIME creation timestamp; stored inside the protected System Volume Information folder",
+          "It stores active RAM dumps; stored in C:\\Windows\\Minidump",
+          "It records failed login attempts; stored in C:\\Windows\\System32\\winevt\\Logs"
+        ],
+        answer: 1,
+        explanation: "Rp.log sits inside each RPxx directory within the protected System Volume Information folder and records the restore point type, trigger description, and 64-bit FILETIME creation timestamp."
+      },
+      {
+        q: "28. When Windows System Restore monitors and backs up a modified system/application file, how is that preserved file renamed inside the restore point directory?",
+        options: [
+          "$Rxxxxxx.ext",
+          "Axxxxxxx.ext (where x is a sequence number and .ext is the original extension)",
+          "RPxx_backup.log",
+          "change.log.bak"
+        ],
+        answer: 1,
+        explanation: "Changes are logged in change.log.x, and the monitored file is copied to the restore point directory and renamed in the Axxxxxxx.ext format."
+      },
+      {
+        q: "29. How do FAT32 and NTFS differ in how they store MAC timestamps and their time resolution for Modification time?",
+        options: [
+          "FAT32 stores timestamps in UTC with 100 ns precision; NTFS stores local time with 2-second resolution",
+          "FAT32 stores timestamps in local time with 2-second resolution for modification time; NTFS stores raw timestamps in UTC with 100-nanosecond precision",
+          "Both FAT32 and NTFS store timestamps strictly in local time with 1-minute resolution",
+          "FAT32 does not store creation times; NTFS does not store MFT changed times"
+        ],
+        answer: 1,
+        explanation: "FAT32 records timestamps in local time (2-second resolution for modification time; date only for access time), whereas NTFS stores raw timestamps in UTC with 100-nanosecond precision."
+      },
+      {
+        q: "30. Up to how many past authors who edited a file can Microsoft Word (OLE compound) documents retain in their hidden metadata?",
+        options: [
+          "Only the most recent author",
+          "Up to the last 3 authors",
+          "Up to the last 10 authors",
+          "Up to the last 50 authors"
+        ],
+        answer: 2,
+        explanation: "Microsoft Word documents (based on OLE technology) can retain past revisions and a list of up to the last 10 authors who edited the file, which can be inspected via File → Info → Show All Properties or Inspect Document."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

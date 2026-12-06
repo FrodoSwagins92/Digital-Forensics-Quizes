@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 11: Email Crime Investigation Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 11 Quiz</h1>
+      <p>Email Crime Investigation | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. In email communication architecture, what are the distinct roles of the MUA, MTA, and MDA?",
+        options: [
+          "MUA relays mail between servers; MTA stores mail in the recipient's mailbox; MDA is the client software",
+          "MUA is the email client (e.g., Thunderbird, Gmail); MTA relays emails between servers via SMTP (e.g., Sendmail, Postfix); MDA accepts mail from the final MTA and stores it in the recipient's mailbox (e.g., Dovecot)",
+          "MUA encrypts attachments; MTA decrypts DKIM signatures; MDA scans for spam",
+          "MUA and MDA are identical protocols, while MTA only handles POP3 downloads"
+        ],
+        answer: 1,
+        explanation: "The Mail User Agent (MUA) is the client, the Mail Transfer Agent (MTA) routes/relays mail across servers using SMTP, and the Mail Delivery Agent (MDA) deposits the message into the recipient's mailbox."
+      },
+      {
+        q: "2. Which three ports are typically used by SMTP servers for standard communication, TLS connections, and SSL connections respectively?",
+        options: [
+          "Standard: 110; TLS: 143; SSL: 993",
+          "Standard: 25; TLS: 587; SSL: 465",
+          "Standard: 80; TLS: 443; SSL: 8080",
+          "Standard: 25; TLS: 993; SSL: 995"
+        ],
+        answer: 1,
+        explanation: "SMTP servers typically use port 25 for standard communication, port 587 for TLS connections, and port 465 for SSL connections."
+      },
+      {
+        q: "3. Which statement accurately describes a key limitation of POP3 compared to IMAP?",
+        options: [
+          "POP3 requires port 993 and cannot work offline",
+          "POP3 does not support server-side folder management and downloads emails locally (removing them from the server by default), making multi-device synchronization difficult",
+          "POP3 only supports HTML emails and blocks plain-text messages",
+          "POP3 automatically encrypts all attachments with AES-256"
+        ],
+        answer: 1,
+        explanation: "POP3 treats the mailbox as a single storage unit without server-side folders and downloads/removes emails locally by default, whereas IMAP keeps messages on the server for multi-device sync."
+      },
+      {
+        q: "4. Which ports do IMAP and IMAPS (IMAP over SSL/TLS) use by default, and what bandwidth-saving feature does IMAP support?",
+        options: [
+          "Ports 25 and 587; automatic ZIP compression",
+          "Ports 143 and 993; selective retrieval of MIME parts (e.g., downloading only text without attachments)",
+          "Ports 110 and 995; automatic deletion after reading",
+          "Ports 80 and 443; DNS-based caching"
+        ],
+        answer: 1,
+        explanation: "IMAP operates on port 143 and IMAPS on port 993. IMAP allows selective retrieval of MIME parts so users can fetch only the text portion without downloading large attachments."
+      },
+      {
+        q: "5. Which RFC defines the Internet email message format, and which RFC range defines the MIME (Multipurpose Internet Mail Extensions) standard for multimedia attachments?",
+        options: [
+          "Email format: RFC 3227; MIME: RFC 1918",
+          "Email format: RFC 5322; MIME: RFC 2045–2049",
+          "Email format: RFC 2822; MIME: RFC 4122",
+          "Email format: RFC 791; MIME: RFC 793"
+        ],
+        answer: 1,
+        explanation: "The Internet email message format is defined by RFC 5322, while multimedia attachments follow the MIME standard outlined in RFC 2045–2049."
+      },
+      {
+        q: "6. In the structure of an email message, how is the Message Body separated from the Message Header section?",
+        options: [
+          "By a double-dash (--) delimiter",
+          "By a blank line",
+          "By the MIME-Version tag",
+          "By the Return-Path field"
+        ],
+        answer: 1,
+        explanation: "The message body appears immediately after the header section and is separated from it by a blank line."
+      },
+      {
+        q: "7. Which type of phishing attack specifically targets high-profile executives such as CEOs, CFOs, politicians, and celebrities?",
+        options: [
+          "Spear phishing",
+          "Whaling",
+          "Pharming",
+          "Spimming"
+        ],
+        answer: 1,
+        explanation: "Whaling is a specialized phishing attack aimed at high-profile executives (CEOs, CFOs, politicians, celebrities) who hold access to highly valuable corporate or personal information."
+      },
+      {
+        q: "8. Which attack is also known as 'Phishing without a Lure' because it redirects a victim's web traffic to an attacker-controlled site via DNS cache poisoning or host file modification?",
+        options: [
+          "Mail bombing",
+          "Pharming",
+          "Spimming",
+          "Cyberstalking"
+        ],
+        answer: 1,
+        explanation: "Pharming ('Phishing without a Lure') redirects users entering legitimate URLs to malicious websites using DNS cache poisoning or local host file modification."
+      },
+      {
+        q: "9. How does a 'Mail Storm' differ from 'Mail Bombing'?",
+        options: [
+          "A mail storm is an email-based DoS manually launched by an attacker; mail bombing is always accidental",
+          "Mail bombing is a deliberate DoS attack flooding a target with junk mail; a mail storm occurs without human initiation due to automated loops (e.g., auto-reply loops or worms like the Melissa virus)",
+          "Mail storms only affect IMAP servers; mail bombing only affects POP3 servers",
+          "There is no difference; both terms refer to spam over instant messaging"
+        ],
+        answer: 1,
+        explanation: "Mail bombing is an intentional DoS flood targeting a recipient or server, whereas a mail storm occurs without direct human initiation through runaway automated processes (mailing lists, auto-forwarding loops, or malware like Melissa)."
+      },
+      {
+        q: "10. What is 'Spimming' (SPIM)?",
+        options: [
+          "Spoofing an email's Return-Path header",
+          "Spam over Instant Messaging, typically using bots to harvest IM IDs and distribute malicious links or ads",
+          "Injecting SQL commands into a webmail login form",
+          "Deleting local .pst files to hide evidence"
+        ],
+        answer: 1,
+        explanation: "Spimming (Spam over Instant Messaging / SPIM) exploits IM platforms using automated bots to harvest IDs and send spam, ads, or malware links."
+      },
+      {
+        q: "11. During Step 1 of an Email Crime Investigation (Seizing Computer and Email Accounts), how does an investigator seize an email account to prevent unauthorized access or tampering?",
+        options: [
+          "By deleting the mailbox from the server immediately",
+          "By changing the existing password (using credentials from the victim or legally obtained from the email service provider)",
+          "By forwarding all messages to a personal Gmail account",
+          "By disabling the corporate DNS server"
+        ],
+        answer: 1,
+        explanation: "After obtaining proper legal authorization/warrants, seizing an email account involves restricting unauthorized access by changing its password."
+      },
+      {
+        q: "12. In Microsoft Outlook (2021 and Microsoft 365), which file format is used by POP3 accounts versus Exchange/Microsoft 365/modern IMAP accounts?",
+        options: [
+          "POP3 uses .ost; Exchange/IMAP uses .pst",
+          "POP3 uses Personal Storage Table (.pst); Exchange/Microsoft 365/modern IMAP uses Offline Storage Table (.ost)",
+          "Both POP3 and IMAP exclusively use .mbox files",
+          "POP3 uses .emlx; Exchange uses .dbx"
+        ],
+        answer: 1,
+        explanation: "POP3 accounts store local copies in .pst files (default: C:\\Users\\%USERNAME%\\Documents\\Outlook Files), while Exchange, Microsoft 365, and modern IMAP accounts sync to .ost files (default: C:\\Users\\%USERNAME%\\AppData\\Local\\Microsoft\\Outlook)."
+      },
+      {
+        q: "13. In what file format does Microsoft Outlook's AutoArchive feature save older archived emails?",
+        options: [
+          ".ost",
+          ".pst",
+          ".eml",
+          ".sqlite"
+        ],
+        answer: 1,
+        explanation: "Outlook's AutoArchive feature (located via File → Options → Advanced → AutoArchive Settings) saves archived emails in the .pst format."
+      },
+      {
+        q: "14. Which forensic tool is demonstrated in Module 11 for acquiring and analyzing local Mozilla Thunderbird mbox files, recovering deleted data from corrupted files, and exporting selected messages?",
+        options: [
+          "Email Dossier",
+          "SysTools MailPro+",
+          "Wireshark",
+          "Bulk Extractor"
+        ],
+        answer: 1,
+        explanation: "SysTools MailPro+ loads mbox and other email client files (Thunderbird, Outlook, Apple Mail, Exchange), supports wildcard searches, recovers deleted data from corrupted files, and exports evidence."
+      },
+      {
+        q: "15. When examining suspicious email attachments in Step 3, which set of file extensions are commonly used by attackers to execute hidden spyware or malware on a victim's system?",
+        options: [
+          ".txt, .csv, .rtf, .log",
+          ".exe, .vbs, .js, .wsf, and .zip",
+          ".png, .bmp, .wav, .mp3",
+          ".pst, .ost, .mbox, .emlx"
+        ],
+        answer: 1,
+        explanation: "Attackers frequently attach files with extensions such as .exe, .vbs, .js, .wsf, and .zip to execute hidden malware or spyware."
+      },
+      {
+        q: "16. How does an investigator retrieve the full email headers in Gmail versus Microsoft Outlook.live.com (webmail)?",
+        options: [
+          "Gmail: File → Properties; Outlook.live.com: Tools → Headers",
+          "Gmail: More (three dots) → Show original; Outlook.live.com: More actions (...) → View → View message details",
+          "Gmail: Settings → Export PST; Outlook.live.com: Right-click → Inspect",
+          "Both platforms require installing a third-party browser extension"
+        ],
+        answer: 1,
+        explanation: "In Gmail, click More (three dots) → Show original. In Outlook.live.com, click (...) → View → View message details. In Outlook desktop, click File → Properties → Internet headers."
+      },
+      {
+        q: "17. In an email's globally unique Message-ID header, what do the parts BEFORE and AFTER the '@' symbol typically denote?",
+        options: [
+          "Before '@': recipient's username; After '@': recipient's IP address",
+          "Before '@': timestamp associated with the email; After '@': Fully Qualified Domain Name (FQDN) of the sending mail host/server",
+          "Before '@': DKIM hash; After '@': SPF status",
+          "Before '@': MIME version; After '@': attachment filename"
+        ],
+        answer: 1,
+        explanation: "The portion before '@' denotes the timestamp associated with the message, and the portion after '@' denotes the FQDN of the sending mail server/host."
+      },
+      {
+        q: "18. Which MIME Content-Type header value indicates that an email message contains text along with file attachments?",
+        options: [
+          "Text/plain",
+          "Multipart/mixed",
+          "Multipart/signature",
+          "Content-transfer encoding"
+        ],
+        answer: 1,
+        explanation: "Multipart/mixed indicates an email containing text along with attachments, whereas Multipart/signature indicates a signed message and Text/plain indicates plain text."
+      },
+      {
+        q: "19. When tracing the origin of a suspicious email through multiple 'Received' headers, which Received header reveals the originating mail server, hostname, and IP address used by the sender?",
+        options: [
+          "The topmost Received header",
+          "The bottommost Received header",
+          "The Return-Path header only",
+          "The Subject header"
+        ],
+        answer: 1,
+        explanation: "Each MTA prepends a new Received header at the top as the email travels, so the bottommost Received header reveals the originating mail server, hostname, and IP address."
+      },
+      {
+        q: "20. What does a mismatch between the 'Return-Path' header address and the sender's 'From' email address typically indicate?",
+        options: [
+          "The email was encrypted with TLS",
+          "A strong indicator of spamming or email spoofing",
+          "The recipient's mailbox is using IMAP instead of POP3",
+          "The email passed DKIM verification"
+        ],
+        answer: 1,
+        explanation: "Return-Path specifies where bounced emails are sent; if it differs from the sender's email address, it is a classic indicator of spamming or spoofing."
+      },
+      {
+        q: "21. In a Sender Policy Framework (SPF) DNS record, what is the difference between the '-all' mechanism and the '~all' mechanism?",
+        options: [
+          "'-all' causes an SPF Softfail (delivered as junk); '~all' causes a Hard Fail (rejected)",
+          "'-all' enforces an SPF Hard Fail (unauthorized senders are rejected); '~all' enforces an SPF Softfail (unauthorized emails are delivered but marked as spam/junk)",
+          "'-all' disables SPF checking; '~all' enables DKIM signing",
+          "Both '-all' and '~all' automatically accept all incoming emails as SPF Pass"
+        ],
+        answer: 1,
+        explanation: "'-all' triggers a hard fail (mail rejected by the recipient's MX), while '~all' triggers a softfail (mail delivered but flagged as spam/junk)."
+      },
+      {
+        q: "22. How does a receiving mail server validate a DomainKeys Identified Mail (DKIM) signature?",
+        options: [
+          "By querying the sender's POP3 server with the USER command",
+          "By retrieving the sender's public cryptographic key from DNS, decrypting the signature hash, and comparing it against a newly computed hash of the message",
+          "By checking whether the Return-Path matches the Subject line",
+          "By running Email Dossier against the recipient's IP address"
+        ],
+        answer: 1,
+        explanation: "DKIM uses public-key cryptography: the receiving server fetches the public key from DNS, decrypts the DKIM signature hash, and verifies it matches a freshly computed hash to confirm authenticity and integrity."
+      },
+      {
+        q: "23. In a DKIM-Signature header, what do the tags 's=', 'c=', and 'bh=' represent respectively?",
+        options: [
+          "s= sender IP; c= content type; bh= bounce header",
+          "s= selector to identify the public DKIM key; c= canonicalization algorithm (header/body); bh= Base64-encoded hash of the email body",
+          "s= subject line; c= carbon copy; bh= backup host",
+          "s= SMTP port; c= cipher suite; bh= binary header"
+        ],
+        answer: 1,
+        explanation: "In DKIM headers, 's=' is the selector for the public key, 'c=' is the canonicalization algorithm (header/body whitespace handling), and 'bh=' is the Base64-encoded body hash."
+      },
+      {
+        q: "24. How does the online utility 'Email Dossier' (from CentralOps.net) verify whether a suspicious email address is valid?",
+        options: [
+          "By sending a test phishing email to the address",
+          "By checking MX records and initiating an SMTP session to test address acceptance without actually sending an email",
+          "By brute-forcing the account's password via IMAP",
+          "By scanning the suspect's local .pst file"
+        ],
+        answer: 1,
+        explanation: "Email Dossier retrieves mail exchange (MX) records and initiates an SMTP session to check if the server accepts the address, without ever actually sending an email."
+      },
+      {
+        q: "25. In Module 11's suspicious email case study (originating from emkei.cz / 93.99.104.210), what anomaly in the Message-ID header substantiated that the Gmail message was spoofed/forged?",
+        options: [
+          "The Message-ID was completely blank",
+          "The FQDN in the Message-ID reflected 'localhost' instead of 'mail.gmail.com'",
+          "The Message-ID used an IPv6 address",
+          "The Message-ID contained a .exe extension"
+        ],
+        answer: 1,
+        explanation: "Alongside the bottommost Received header pointing to emkei.cz and an SPF softfail, the Message-ID showed 'localhost' instead of Gmail's legitimate FQDN (mail.gmail.com)."
+      },
+      {
+        q: "26. In Microsoft Outlook, how long are deleted emails retained in the 'Deleted Items' folder by default before being automatically removed, and which specialized tool is highlighted for repairing and recovering permanently deleted emails from PST and Outlook Express DBX files?",
+        options: [
+          "7 days; SysTools MailPro+",
+          "14 days; Recover My Email",
+          "30 days; Email Dossier",
+          "90 days; Magnet AXIOM Cyber"
+        ],
+        answer: 1,
+        explanation: "Outlook retains messages in Deleted Items for 14 days by default. Once removed, they move to unallocated space and can be recovered using tools like Autopsy, Paraben E3, or Recover My Email (which supports PST and DBX files)."
+      },
+      {
+        q: "27. During a Business Email Compromise (BEC) investigation, which forensic tool is specifically recommended in Module 11 for strong artifact support in cloud environments like Office 365 and Google Workspace?",
+        options: [
+          "Recover My Email",
+          "Magnet AXIOM Cyber",
+          "Dovecot",
+          "Sendmail"
+        ],
+        answer: 1,
+        explanation: "Under 'Investigate Account Compromise' in BEC cases, Magnet AXIOM Cyber is highlighted for its strong artifact support for Office 365 and Google Workspace."
+      },
+      {
+        q: "28. When conducting Network and Server Forensics in a BEC investigation, why is timely action critical regarding ISP IP address log files?",
+        options: [
+          "ISPs delete IP address log files every 24 hours",
+          "ISPs often delete IP address log files within six months, potentially erasing vital evidence",
+          "ISPs encrypt all logs with the attacker's private key",
+          "ISPs only log POP3 traffic and never log SMTP traffic"
+        ],
+        answer: 1,
+        explanation: "Module 11 notes that ISPs often delete IP address log files within six months, which can erase crucial evidence and limit the scope of a BEC investigation."
+      },
+      {
+        q: "29. What is the critical time window for contacting financial institutions to reverse or recall fraudulent wire transfers in a Business Email Compromise (BEC) scam?",
+        options: [
+          "Within 6 hours",
+          "Within 72 hours",
+          "Within 14 days",
+          "Within 6 months"
+        ],
+        answer: 1,
+        explanation: "The window for reversing fraudulent payments in BEC cases is often within 72 hours, making immediate collaboration with banks essential."
+      },
+      {
+        q: "30. Where should organizations report Business Email Compromise (BEC) scams to law enforcement (such as the FBI) during the Documentation and Reporting phase?",
+        options: [
+          "CentralOps.net",
+          "The Internet Crime Complaint Center (IC3) at www.ic3.gov",
+          "The Tor Project Directory",
+          "RFC 5322 Registry"
+        ],
+        answer: 1,
+        explanation: "Organizations should report BEC incidents to the FBI via the Internet Crime Complaint Center (IC3) at www.ic3.gov and preserve evidence integrity using hashes like MD5/SHA1."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

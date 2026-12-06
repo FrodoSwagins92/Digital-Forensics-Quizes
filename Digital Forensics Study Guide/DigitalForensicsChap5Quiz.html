@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 5: Anti-Forensics Techniques and Countermeasures Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 5 Quiz</h1>
+      <p>Anti-Forensics Techniques and Countermeasures | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. What is the primary objective of anti-forensics (also known as counter forensics)?",
+        options: [
+          "To accelerate forensic imaging speeds on large RAID arrays",
+          "To avert, sidetrack, or complicate the forensic investigation process by reducing the quantity and quality of evidence",
+          "To maintain an unbroken chain of custody during evidence transport",
+          "To validate forensic tools against scientific peer review"
+        ],
+        answer: 1,
+        explanation: "Anti-forensics is a set of techniques used by attackers to avert or sidetrack investigations, hide traces of crime, compromise report accuracy, or subvert forensic tools."
+      },
+      {
+        q: "2. When a file is deleted on a Windows FAT file system, how does the operating system mark the file as deleted?",
+        options: [
+          "It overwrites all clusters of the file with 0xFF",
+          "It replaces the first letter of the deleted file name with the hex byte code E5h and marks the clusters as unused",
+          "It moves the file's metadata into the $BitMap system file",
+          "It immediately triggers a TRIM command to zero out the sectors"
+        ],
+        answer: 1,
+        explanation: "In FAT, the OS replaces the first character of the filename with the hex byte E5h and marks the corresponding clusters as unused, though the data remains until overwritten."
+      },
+      {
+        q: "3. When a file is deleted on an NTFS file system, which system file flags the previously assigned clusters as free?",
+        options: [
+          "$LogFile",
+          "$BitMap",
+          "$Upcase",
+          "$Secure"
+        ],
+        answer: 1,
+        explanation: "In NTFS, deleting a file updates its Master File Table (MFT) entry to unallocated and flags its clusters as free in the $BitMap system file."
+      },
+      {
+        q: "4. What is the difference between a normal Delete operation and a Shift+Delete operation in Windows?",
+        options: [
+          "Shift+Delete overwrites the file 7 times using DoD 5220.22-M",
+          "Normal Delete sends the file to the Recycle Bin, whereas Shift+Delete bypasses the Recycle Bin and immediately marks the file as unallocated",
+          "Normal Delete only works on FAT32, while Shift+Delete only works on NTFS",
+          "Shift+Delete encrypts the file with EFS before moving it to the Recycle Bin"
+        ],
+        answer: 1,
+        explanation: "Normal Delete moves items to the Recycle Bin; Shift+Delete bypasses the Recycle Bin and immediately marks the file as unallocated in the file system."
+      },
+      {
+        q: "5. Where is the Recycle Bin located on Windows 10 and later versions using the NTFS file system?",
+        options: [
+          "Drive:\\RECYCLED",
+          "Drive:\\$Recycle.Bin\\[USER SID]",
+          "C:\\Windows\\System32\\Recycle",
+          "Drive:\\$MFT\\Deleted"
+        ],
+        answer: 1,
+        explanation: "Older FAT systems use Drive:\\RECYCLED, while Windows 10 and later on NTFS store deleted items in Drive:\\$Recycle.Bin\\[USER SID]."
+      },
+      {
+        q: "6. When a user deletes a file into the Recycle Bin on Windows 10+, two files are generated: $R and $I. What does each file store?",
+        options: [
+          "$R stores metadata (original name, path, timestamp); $I stores the actual file content",
+          "$R stores the actual content of the deleted file; $I stores metadata (original file name, size, path, and deletion timestamp)",
+          "$R stores the user's SID; $I stores the NTFS $BitMap",
+          "$R is a shortcut; $I is a compressed archive"
+        ],
+        answer: 1,
+        explanation: "The $R file holds the actual content of the deleted file, while the $I file holds the metadata needed to restore it (original name, size, path, and deletion timestamp)."
+      },
+      {
+        q: "7. If an attacker deletes or corrupts the $I files in the Recycle Bin so deleted items are no longer visible in the GUI, how can a forensic investigator still recover the deleted data?",
+        options: [
+          "By running chkdsk /f on the drive",
+          "By locating the remaining $R files in the Recycle Bin directory and using the 'copy' command to copy them to a destination directory",
+          "By rebuilding the MBR with fdisk",
+          "Recovery is impossible once $I files are removed"
+        ],
+        answer: 1,
+        explanation: "Even if $I metadata files are deleted or damaged, the actual file contents remain in the $R files, which can be recovered using: copy <$R*> <Destination Directory>."
+      },
+      {
+        q: "8. How does File Carving differ from standard File Recovery?",
+        options: [
+          "File carving requires intact file system metadata, while file recovery does not",
+          "File carving recovers files from unallocated space using file headers and footers without relying on file system metadata, whereas file recovery relies on file system structures",
+          "File carving only works on encrypted drives",
+          "File carving only recovers files from the Recycle Bin"
+        ],
+        answer: 1,
+        explanation: "File carving searches unallocated space for recognizable file signatures (headers and footers) without needing file system metadata, whereas standard file recovery uses file system structures."
+      },
+      {
+        q: "9. A suspect renames a .jpg image to .dll to conceal it. Which ASCII text and hexadecimal header signature confirm the file is actually a JPEG image?",
+        options: [
+          "Text: PNG; Hex: 89 50 4E 47",
+          "Text: JFIF; Hex: 4A 46 49 46",
+          "Text: PDF; Hex: 25 50 44 46",
+          "Text: MZ; Hex: 4D 5A 90 00"
+        ],
+        answer: 1,
+        explanation: "Renaming an extension does not alter the file header. A JPEG file is confirmed by the text JFIF and hex signature 4A 46 49 46 in its header."
+      },
+      {
+        q: "10. What happens when an investigator uses Autopsy to perform file carving on a forensic image acquired from a TRIM-enabled SSD?",
+        options: [
+          "Autopsy recovers all deleted files with 100% integrity",
+          "Autopsy may still display file names, but the actual deleted file data cannot be recovered because TRIM permanently erased it",
+          "Autopsy automatically disables TRIM on the image file",
+          "Autopsy converts the SSD image into a FAT32 volume"
+        ],
+        answer: 1,
+        explanation: "On TRIM-enabled SSDs, deleted data is permanently erased; Autopsy may display filenames from metadata, but the actual carved content cannot be recovered (unlike TRIM-disabled SSDs)."
+      },
+      {
+        q: "11. On a Linux system, if a malicious executable deletes itself from disk while it is still running in memory, which command allows an investigator to recover a copy of that executable?",
+        options: [
+          "rm -rf /proc/$PID/exe",
+          "cp /proc/$PID/exe /tmp/<file name>",
+          "dd if=/dev/null of=/tmp/exe",
+          "cat /etc/inittab > /tmp/exe"
+        ],
+        answer: 1,
+        explanation: "In Linux, a running process's binary remains accessible via /proc; running cp /proc/$PID/exe /tmp/<file name> recovers the self-deleted executable from memory."
+      },
+      {
+        q: "12. When examining a Linux forensic image from a TRIM-disabled SSD in Autopsy, under which heading are carved files displayed?",
+        options: [
+          "$Recycle.Bin",
+          "$CarvedFiles",
+          "$Unallocated",
+          "$LostClusters"
+        ],
+        answer: 1,
+        explanation: "In Autopsy, carved data from a forensic evidence file is displayed under the appropriate data source with the heading '$CarvedFiles'."
+      },
+      {
+        q: "13. Which of the following is a major limitation of File Carving?",
+        options: [
+          "It can only run on Windows 11 systems",
+          "It is less effective on encrypted, compressed, or fragmented files and can produce massive data overload and false positives",
+          "It permanently overwrites the source evidence drive",
+          "It cannot read unallocated disk space"
+        ],
+        answer: 1,
+        explanation: "File carving struggles with fragmented, encrypted, or compressed files, is resource-intensive, and can generate huge volumes of false positives or duplicate data (e.g., 150 GiB carved from a 100 GiB partition)."
+      },
+      {
+        q: "14. Among the three ways computing devices store and transmit passwords (cleartext, obfuscated, and hashed), which type actually requires password cracking?",
+        options: [
+          "Cleartext passwords only",
+          "Obfuscated passwords only",
+          "Hashed passwords only",
+          "All three types require brute-force cracking"
+        ],
+        answer: 2,
+        explanation: "Cleartext passwords are in plaintext and obfuscated passwords use reversible transformations; only one-way hashed passwords (MD5, SHA, etc.) require cracking."
+      },
+      {
+        q: "15. Where does Windows store automatic logon passwords in cleartext in the Registry?",
+        options: [
+          "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "HKLM\\SAM\\Domains\\Account\\Users"
+        ],
+        answer: 1,
+        explanation: "Windows stores automatic logon passwords in cleartext at HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon."
+      },
+      {
+        q: "16. Which password cracking technique combines brute-force, dictionary, and syllable attacks when the attacker knows credible information about password creation rules (such as length or number placement)?",
+        options: [
+          "Pure dictionary attack",
+          "Rule-based attack",
+          "Rainbow table lookup",
+          "Steganalysis attack"
+        ],
+        answer: 1,
+        explanation: "A rule-based attack leverages known password policies/patterns and combines brute-force, dictionary, and syllable attacks to dramatically speed up recovery."
+      },
+      {
+        q: "17. Which forensic password tool analyzes live memory images and hibernation files to extract encryption keys for APFS, FileVault2, TrueCrypt, VeraCrypt, and BitLocker?",
+        options: [
+          "OpenStego",
+          "Passware Kit Forensic",
+          "Stream Detector",
+          "StegSpy"
+        ],
+        answer: 1,
+        explanation: "Passware Kit Forensic discovers and decrypts password-protected items and extracts full-disk encryption keys (APFS, FileVault2, VeraCrypt, BitLocker) from live memory and hibernation files."
+      },
+      {
+        q: "18. How does the tool pwdump7 extract LM and NTLM password hashes from a Windows system?",
+        options: [
+          "By sniffing network traffic with Wireshark",
+          "By extracting the binary SAM and SYSTEM files from the file system and dumping the hashes (requiring administrative privileges)",
+          "By reading the Recycle Bin $I files",
+          "By carving unallocated clusters for JFIF headers"
+        ],
+        answer: 1,
+        explanation: "pwdump7 extracts LM and NTLM password hashes from the NT SAM database by pulling the binary SAM and SYSTEM files; it requires administrative privileges on remote systems."
+      },
+      {
+        q: "19. Why do attackers often prefer Steganography over standard encryption when exfiltrating sensitive data?",
+        options: [
+          "Steganography uses stronger mathematical ciphers than AES-256",
+          "Steganography conceals the very existence of the hidden message inside common cover files (like images or audio), making it harder to detect",
+          "Steganography automatically wipes the Windows Event Log",
+          "Steganography shrinks file sizes by 90%"
+        ],
+        answer: 1,
+        explanation: "Unlike encryption—which makes it obvious that data is being hidden—steganography embeds covert data inside unused bits of normal files (Stego-Objects) so the hidden message's existence goes undetected."
+      },
+      {
+        q: "20. Which steganography detection tool identifies 'steganized' files, locates the hidden content, and detects specific hiding programs such as Hiderman, JPHideandSeek, Masker, JPegX, and Invisible Secrets?",
+        options: [
+          "OpenStego",
+          "StegSpy",
+          "Stream Detector",
+          "Timestomp"
+        ],
+        answer: 1,
+        explanation: "StegSpy detects steganography, locates hidden content, and identifies the specific program used (Hiderman, JPHideandSeek, Masker, JPegX, Invisible Secrets)."
+      },
+      {
+        q: "21. What is a key characteristic of NTFS Alternate Data Streams (ADS) that makes them attractive to attackers?",
+        options: [
+          "They are supported natively on FAT16 and ext2 partitions",
+          "They allow attackers to hide data or executables inside a legitimate file without altering its apparent size or visibility in Windows Explorer",
+          "They automatically encrypt the entire hard drive",
+          "They permanently disable the Windows Registry"
+        ],
+        answer: 1,
+        explanation: "ADS is an NTFS feature allowing multiple hidden data streams inside a file; they are invisible in Windows Explorer and standard CLI listings and do not change the file's apparent size."
+      },
+      {
+        q: "22. Which of the following tools are specifically used to detect and extract hidden Alternate Data Streams (ADS) on NTFS drives?",
+        options: [
+          "Stream Detector, AlternateStreamView, ADS Manager, and Microsoft Streams",
+          "pwdump7, Mimikatz, and THC-Hydra",
+          "BCWipe, KillDisk, and Blancco",
+          "OpenStego, DeepSound, and zsteg"
+        ],
+        answer: 0,
+        explanation: "Stream Detector, AlternateStreamView, ADS Manager, ExplorerGenie, FTK Imager, and Microsoft Streams are used to detect and extract NTFS Alternate Data Streams."
+      },
+      {
+        q: "23. What is the function of Timestomp (part of the Metasploit Framework) in trail obfuscation?",
+        options: [
+          "It encrypts network traffic using SSH tunneling",
+          "It modifies, edits, or deletes the four NTFS MACE timestamps (Modified, Accessed, Created, Entry modified) on a file to disrupt timeline analysis",
+          "It magnetically degausses an HDD platter",
+          "It extracts password hashes from the SAM database"
+        ],
+        answer: 1,
+        explanation: "Timestomp is a trail obfuscation tool that alters or deletes the four NTFS MACE attributes (Modified, Accessed, Created, Entry modified) to mislead forensic timeline reconstruction."
+      },
+      {
+        q: "24. How does Disk Degaussing permanently erase data from a magnetic storage device?",
+        options: [
+          "By running a quick format on the partition",
+          "By applying a strong magnetic field to the storage device, completely cleaning it of previously stored data",
+          "By overwriting the MBR with 0xE5",
+          "By compressing the disk with LZMA"
+        ],
+        answer: 1,
+        explanation: "Disk degaussing applies a strong magnetic field to magnetic storage media, rendering it completely clean of previously stored data."
+      },
+      {
+        q: "25. Why can a forensic investigator still recover data from a hard drive after an attacker performs a standard Disk Formatting?",
+        options: [
+          "Because formatting only wipes the address tables and unlinks files in the file system rather than erasing the actual data sectors",
+          "Because formatting automatically backs up all files to the Recycle Bin",
+          "Because formatting only affects RAM",
+          "Because formatting enables TRIM on mechanical HDDs"
+        ],
+        answer: 0,
+        explanation: "Disk formatting does not erase the underlying data; it only wipes address tables and unlinks files in the file system tree, leaving the data recoverable until overwritten."
+      },
+      {
+        q: "26. What are the three operational modes of overwriting programs (disk sanitizers)?",
+        options: [
+          "Logical, Sparse, and Bit-stream",
+          "Full-disk overwrite, Targeted file overwrite, and Overwriting deleted file space",
+          "Clear, Purge, and Destroy",
+          "Dictionary, Brute-force, and Rule-based"
+        ],
+        answer: 1,
+        explanation: "Overwriting programs (disk sanitizers) operate in three modes: full-disk overwrite, targeted file overwrite, and overwriting deleted file space."
+      },
+      {
+        q: "27. Setting which Windows Registry key to '1' prevents the operating system from updating the last-accessed timestamp of files?",
+        options: [
+          "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate",
+          "HKLM\\SYSTEM\\CurrentControlSet\\Services\\EFS",
+          "HKCU\\Control Panel\\Desktop\\DisableTimestamps"
+        ],
+        answer: 1,
+        explanation: "Setting HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\NtfsDisableLastAccessUpdate to 1 stops NTFS from updating last-accessed timestamps, hindering timeline analysis."
+      },
+      {
+        q: "28. Which built-in Windows 10 encryption utility encrypts an entire volume, and which one encrypts individual files and directories?",
+        options: [
+          "EFS encrypts an entire volume; BitLocker encrypts individual files",
+          "BitLocker encrypts an entire volume; Encrypting File System (EFS) encrypts individual files and directories",
+          "VeraCrypt encrypts an entire volume; CrypTool encrypts individual files",
+          "Cipher encrypts an entire volume; pwdump7 encrypts individual files"
+        ],
+        answer: 1,
+        explanation: "Windows 10 includes BitLocker for full-volume encryption and EFS for encrypting individual files and directories (while VeraCrypt is a widely used third-party anti-forensics encryption tool)."
+      },
+      {
+        q: "29. Which anti-forensics countermeasure specifically defends forensic tools against 'compression bombs'?",
+        options: [
+          "Using intelligent decompression libraries",
+          "Running Timestomp on the evidence image",
+          "Disabling write blockers during acquisition",
+          "Using only a single forensic tool for all examinations"
+        ],
+        answer: 0,
+        explanation: "Using intelligent decompression libraries is a key countermeasure to defend forensic tools against compression bombs."
+      },
+      {
+        q: "30. If an attacker erases or corrupts the local event logs on a compromised evidence device, what countermeasure should the forensic investigator take?",
+        options: [
+          "Abandon the investigation because the timeline cannot be reconstructed",
+          "Collect log data from connected devices, such as servers or network appliances, that communicated with the evidence device",
+          "Format the evidence device to rebuild the log tree",
+          "Run a dictionary attack against the corrupted log file"
+        ],
+        answer: 1,
+        explanation: "A critical countermeasure when local logs are wiped or corrupted is collecting log data from external connected devices (such as servers) to reconstruct the activity."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

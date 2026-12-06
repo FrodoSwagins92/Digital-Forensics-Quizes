@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 7: Linux and Mac Forensics Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 7 Quiz</h1>
+      <p>Linux and Mac Forensics | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. Which two dedicated Linux forensic workstations are specifically highlighted in Module 7 for supporting diverse file systems and advanced analytical capabilities?",
+        options: [
+          "Kali Linux and Parrot OS",
+          "CAINE (Computer Aided Investigative Environment) and SIFT (SANS Investigative Forensic Toolkit)",
+          "Ubuntu Server and Fedora Workstation",
+          "Redline and Passware Kit"
+        ],
+        answer: 1,
+        explanation: "CAINE and SIFT are highlighted as robust Linux forensic workstations equipped with toolsets for diverse file systems and forensic analysis."
+      },
+      {
+        q: "2. Which Linux command returns the Unix epoch time (seconds since January 1, 1970, 00:00:00 UTC)?",
+        options: [
+          "date -u",
+          "date +%s",
+          "cat /etc/timezone",
+          "uptime -s"
+        ],
+        answer: 1,
+        explanation: "Running 'date +%s' returns the Unix epoch time in seconds, which can be converted to a human-readable date using 'date -d @<epoch_time>'."
+      },
+      {
+        q: "3. What are the epoch start dates for Linux/Unix, Apple HFS+, and the Apple Cocoa Framework respectively?",
+        options: [
+          "Linux: Jan 1, 1970; HFS+: Jan 1, 1904; Cocoa Framework: Jan 1, 2001",
+          "Linux: Jan 1, 1980; HFS+: Jan 1, 1970; Cocoa Framework: Jan 1, 2000",
+          "Linux: Jan 1, 1970; HFS+: Jan 1, 2001; Cocoa Framework: Jan 1, 1904",
+          "All three operating systems use January 1, 1970"
+        ],
+        answer: 0,
+        explanation: "Linux/Unix uses Jan 1, 1970 (00:00:00 UTC), HFS+ uses Jan 1, 1904 (00:00:00 UTC), and the Cocoa Framework (macOS/iOS) uses Jan 1, 2001 (00:00:00 UTC)."
+      },
+      {
+        q: "4. Which option for the Linux 'uptime' command displays the exact date and time since the system was last booted?",
+        options: [
+          "uptime -p",
+          "uptime -s",
+          "uptime -h",
+          "uptime -v"
+        ],
+        answer: 1,
+        explanation: "'uptime -s' shows the exact boot date and time, whereas 'uptime -p' shows only the duration the system has been running."
+      },
+      {
+        q: "5. When running 'ip addr show' on Linux, what does 'state UNKNOWN' on a network interface indicate?",
+        options: [
+          "The NIC driver is missing or corrupted",
+          "The NIC is operational, but there is no connection",
+          "The NIC is running in promiscuous mode",
+          "The NIC is disabled by the firewall"
+        ],
+        answer: 1,
+        explanation: "In 'ip addr show' output, 'state UNKNOWN' means the NIC is operational with no connection (e.g., loopback), whereas 'state UP' means it is operational and connected."
+      },
+      {
+        q: "6. If a forensic investigator detects that a Linux network interface is running in promiscuous mode (indicating a potential packet sniffer), which command disables it?",
+        options: [
+          "ip addr down <interface>",
+          "ifconfig <interface> -promisc",
+          "netstat -i --no-promisc",
+          "nmap -sT localhost"
+        ],
+        answer: 1,
+        explanation: "Promiscuous mode can be checked with 'ifconfig <interface>' and disabled using 'ifconfig <interface> -promisc'."
+      },
+      {
+        q: "7. Which two Linux commands can be used to view the kernel's IP routing table?",
+        options: [
+          "netstat -rn and ip r",
+          "netstat -i and ip addr show",
+          "lsof -i and ps auxww",
+          "uname -r and hostnamectl"
+        ],
+        answer: 0,
+        explanation: "'netstat -rn' lists the kernel routing table with numerical addresses, and 'ip r' also displays the Linux routing table."
+      },
+      {
+        q: "8. Which Linux command displays all listening TCP and UDP ports in numerical format along with their associated PID and Program name?",
+        options: [
+          "netstat -tulpn",
+          "netstat -rn",
+          "ps auxww",
+          "nmap -sU localhost"
+        ],
+        answer: 0,
+        explanation: "In 'netstat -tulpn', -t shows TCP, -u shows UDP, -l shows listening ports, -p shows PID/Program name, and -n shows numerical addresses. 'lsof -i -P -n | grep LISTEN' is another option."
+      },
+      {
+        q: "9. Which command lists all currently running processes across ALL user accounts on a Linux system?",
+        options: [
+          "ps",
+          "ps auxww",
+          "lsof -u root",
+          "w"
+        ],
+        answer: 1,
+        explanation: "Running 'ps' without options only shows processes for the current user; 'ps auxww' displays running processes for all user accounts."
+      },
+      {
+        q: "10. Which command reveals mount points and connected external storage devices on a Linux system to help detect potential data exfiltration media?",
+        options: [
+          "cat /proc/cpuinfo",
+          "cat /proc/self/mounts",
+          "cat /proc/version",
+          "cat /etc/passwd"
+        ],
+        answer: 1,
+        explanation: "'cat /proc/self/mounts' displays active mount points and connected external devices, whereas /proc/cpuinfo shows CPU details and /proc/version shows kernel build details."
+      },
+      {
+        q: "11. In the Linux /etc/passwd file, each entry has seven colon-separated fields. What does an 'x' in the second field indicate?",
+        options: [
+          "The account is disabled and locked",
+          "The user's encrypted password hash is stored in /etc/shadow",
+          "The user has root (UID 0) privileges",
+          "The account has no login shell"
+        ],
+        answer: 1,
+        explanation: "In /etc/passwd, the second field is the password indicator; 'x' denotes that the encrypted password hash is stored securely in /etc/shadow."
+      },
+      {
+        q: "12. Which binary log file in Linux stores system boot times and user login history, and which command is used to parse it?",
+        options: [
+          "/var/log/auth.log; parsed with cat",
+          "/var/log/wtmp; parsed with last -f /var/log/wtmp",
+          "/var/log/faillog; parsed with grep",
+          "/var/log/syslog; parsed with xxd"
+        ],
+        answer: 1,
+        explanation: "/var/log/wtmp is a binary log of login events and boot times, parsed using 'last -f /var/log/wtmp'."
+      },
+      {
+        q: "13. On Debian-based Linux systems, authentication and sudo events are logged in /var/log/auth.log. Where is the equivalent information stored on Red Hat-based systems?",
+        options: [
+          "/var/log/kern.log",
+          "/var/log/secure",
+          "/var/log/dpkg.log",
+          "/var/log/daemon.log"
+        ],
+        answer: 1,
+        explanation: "Debian-based distributions use /var/log/auth.log for authentication and sudo logs, while Red Hat-based systems store them in /var/log/secure."
+      },
+      {
+        q: "14. Which Linux command generates a hexadecimal dump of a file's header so an investigator can verify its true file signature (typically within the first 20 bytes)?",
+        options: [
+          "xxd <File_name.extension> | head",
+          "cut -d: -f1 <File_name>",
+          "istat <File_name>",
+          "tail <File_name>"
+        ],
+        answer: 0,
+        explanation: "'xxd <File_name.extension> | head' produces a hex dump of the beginning of a file to compare its magic bytes/signature against its file extension."
+      },
+      {
+        q: "15. According to Table 7.1 (Linux Log File Addresses), which log file records package installation or removal events, and which one records application crash reports?",
+        options: [
+          "Packages: /var/log/dpkg.log; Crashes: /var/log/apport.log",
+          "Packages: /var/log/daemon.log; Crashes: /var/log/faillog",
+          "Packages: /var/log/lpr.log; Crashes: /var/log/debug",
+          "Packages: /var/log/kern.log; Crashes: /var/log/syslog"
+        ],
+        answer: 0,
+        explanation: "/var/log/dpkg.log records package installations/removals, and /var/log/apport.log records application crash reports."
+      },
+      {
+        q: "16. In The Sleuth Kit (TSK), what is the specific function of the 'fsstat' command?",
+        options: [
+          "Lists existing and deleted files and directories inside an image",
+          "Provides a comprehensive report on the file system structure, including file system type, Volume ID, and last mount/unmount timestamps",
+          "Extracts detailed metadata (MAC times, permissions) for a single inode number",
+          "Carves deleted JPEGs from a RAM dump"
+        ],
+        answer: 1,
+        explanation: "'fsstat' reports file system metadata (type, Volume ID, last mount/unmount timestamps, last mounted directory), 'fls' lists files/directories, and 'istat' inspects a specific inode."
+      },
+      {
+        q: "17. Which Sleuth Kit (TSK) command extracts detailed metadata—including MAC times, file size, permissions, and ownership—for a specific file using its inode number?",
+        options: [
+          "fsstat -i <type> <image>",
+          "fls -i <type> <image>",
+          "istat -f <fstype> -i <imgtype> <imagefile_name> <inode_number>",
+          "mmls <image>"
+        ],
+        answer: 2,
+        explanation: "The 'istat' command retrieves detailed inode metadata (MAC times, size, permissions, ownership) for a given inode number."
+      },
+      {
+        q: "18. In the Volatility Framework, why is the 'linux.bash' plugin often more valuable than inspecting the disk-based .bash_history file?",
+        options: [
+          "It decrypts /etc/shadow password hashes automatically",
+          "It retrieves bash command history still resident in RAM, even if it has not been written to disk or was cleared from .bash_history",
+          "It lists all mounted USB drives",
+          "It repairs corrupted ext4 superblocks"
+        ],
+        answer: 1,
+        explanation: "'linux.bash' extracts executed command history preserved directly in volatile memory (RAM), capturing commands that may not exist in disk-based .bash_history."
+      },
+      {
+        q: "19. When analyzing a Linux memory dump with Volatility's 'linux_malfind' plugin, what memory 'Protection' flag indicates that malicious code may have been injected into a process?",
+        options: [
+          "Read-Only",
+          "Read, Write, and Execute",
+          "No-Execute (NX)",
+          "Swap-Only"
+        ],
+        answer: 1,
+        explanation: "In 'linux_malfind' output, a memory region marked with Read, Write, and Execute permissions is a strong indicator of hidden or injected malicious code."
+      },
+      {
+        q: "20. Which Volatility plugin lists all filesystems attached to a Linux system at the time the memory image was acquired (including device name, mount source, and filesystem type)?",
+        options: [
+          "linux.lsof",
+          "linux.mount",
+          "linux_netstat",
+          "linux_pstree"
+        ],
+        answer: 1,
+        explanation: "The 'linux.mount' plugin extracts mounted filesystem details from a Linux memory dump."
+      },
+      {
+        q: "21. While PhotoRec can carve deleted/lost files from raw memory dumps, which tool is noted in Module 7 as being more commonly used specifically for memory carving?",
+        options: [
+          "bulk_extractor",
+          "fsstat",
+          "LiME",
+          "xxd"
+        ],
+        answer: 0,
+        explanation: "Module 7 notes that while PhotoRec can process memory dumps as raw data, tools like 'bulk_extractor' are more commonly used for memory carving."
+      },
+      {
+        q: "22. macOS is built on a hybrid kernel that combines which two core components?",
+        options: [
+          "Windows NT kernel and GNU/Linux",
+          "Mach microkernel and Berkeley Software Distribution (BSD) subsystems",
+          "Minix kernel and Solaris VFS",
+          "ARM TrustZone and ext4"
+        ],
+        answer: 1,
+        explanation: "macOS relies on a hybrid kernel combining the Mach microkernel and BSD subsystems."
+      },
+      {
+        q: "23. Where is the SystemVersion.plist file located on macOS, and what forensic information does it provide?",
+        options: [
+          "/var/log/SystemVersion.plist; lists recent application crashes",
+          "/System/Library/CoreServices/SystemVersion.plist; details the macOS version and build number",
+          "/Users/<username>/Library/SystemVersion.plist; stores Safari browsing history",
+          "/etc/SystemVersion.plist; lists scheduled cron jobs"
+        ],
+        answer: 1,
+        explanation: "/System/Library/CoreServices/SystemVersion.plist contains the macOS version and build number to help correlate OS-specific vulnerabilities and behaviors."
+      },
+      {
+        q: "24. Starting with macOS 10.12+, which logging mechanism replaced the Basic Security Module (BSM), and where are its audit/diagnostic logs stored?",
+        options: [
+          "Syslog; stored in /var/log/syslog",
+          "Unified Logging System (binary format); stored in /var/db/diagnostics/*",
+          "Event Viewer; stored in /var/log/install.log",
+          "CUPS; stored in /var/log/cups/access_log"
+        ],
+        answer: 1,
+        explanation: "The Unified Logging System replaced BSM in macOS 10.12+, storing binary logs accessible via 'log' commands and located under /var/db/diagnostics/*."
+      },
+      {
+        q: "25. Where are macOS Kernel Extensions (Kexts)—which attackers can exploit for persistence—located on the system?",
+        options: [
+          "/Library/StartupItems/*",
+          "/System/Library/Extensions",
+          "/Users/<username>/Library/Mail",
+          "/usr/lib/cron/jobs/*"
+        ],
+        answer: 1,
+        explanation: "Kernel Extensions (Kexts) are modular kernel components located in /System/Library/Extensions."
+      },
+      {
+        q: "26. In what file format and directory does Apple Mail store email messages on macOS?",
+        options: [
+          ".pst files in /Users/<username>/Documents/Mail",
+          ".emlx files (ASCII format) in /Users/<username>/Library/Mail",
+          ".sqlite files in /Users/<username>/Library/Accounts",
+          ".plist files in /Users/<username>/Library/Safari"
+        ],
+        answer: 1,
+        explanation: "Apple Mail stores messages in /Users/<username>/Library/Mail as .emlx files in ASCII format."
+      },
+      {
+        q: "27. According to Table 7.3 (Important Mac Directories), which file stores information about previously connected wireless networks on macOS?",
+        options: [
+          "/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist",
+          "%%users.homedir%%/Library/Preferences/com.apple.iPod.plist",
+          "%%users.homedir%%/Library/Accounts/Accounts3.sqlite",
+          "/var/log/daily.out"
+        ],
+        answer: 0,
+        explanation: "Wireless network preferences are stored in /Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist (while com.apple.iPod.plist tracks attached iDevices and Accounts3.sqlite tracks social accounts)."
+      },
+      {
+        q: "28. How can a forensic investigator view APFS snapshots natively on macOS, and which commercial tool is cited for imaging and analyzing APFS Fusion drives?",
+        options: [
+          "Finder → Show Hidden Files; FTK Imager",
+          "Disk Utility → View → Show APFS Snapshots; Cellebrite's Digital Collector",
+          "Terminal → uptime -s; PhotoRec",
+          "Spotlight → Command + Space; Wireshark"
+        ],
+        answer: 1,
+        explanation: "APFS snapshots can be viewed in Disk Utility (View → Show APFS Snapshots), and Cellebrite's Digital Collector is cited for imaging and analyzing APFS Fusion drives."
+      },
+      {
+        q: "29. What is the name and location of macOS's hidden Spotlight metadata database, and what two output files does 'spotlight_parser.py' generate?",
+        options: [
+          "places.sqlite in /Library/Spotlight; generates JSON and HTML",
+          "store.db in /.Spotlight-V100/Store-V2/<UUID> (or /System/Volumes/Data/.Spotlight-V100); generates a raw text file and a CSV file",
+          "Windows.db in /var/db/Spotlight; generates XML and PDF",
+          "History.plist in ~/Library/Spotlight; generates a .dd image and a log file"
+        ],
+        answer: 1,
+        explanation: "Spotlight's hidden database is store.db inside /.Spotlight-V100/Store-V2/<UUID> (or /System/Volumes/Data/.Spotlight-V100). Running spotlight_parser.py produces a raw text dump and a CSV file with metadata."
+      },
+      {
+        q: "30. Which macOS forensic tool listed in Module 7 is specifically designed for comprehensive parsing of macOS and iOS artifacts, and which one enables remote forensic access to macOS systems?",
+        options: [
+          "Parsing: mac_apt; Remote access: F-Response",
+          "Parsing: Stellar Data Recovery; Remote access: Mandiant Memoryze",
+          "Parsing: Recon Imager; Remote access: Volatility",
+          "Parsing: macOS Auditor; Remote access: Disk Utility"
+        ],
+        answer: 0,
+        explanation: "mac_apt comprehensively parses macOS and iOS artifacts, while F-Response enables remote forensic access to macOS systems."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

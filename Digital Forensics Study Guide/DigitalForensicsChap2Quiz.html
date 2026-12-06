@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 2: Computer Forensics Investigation Process Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 2 Quiz</h1>
+      <p>Computer Forensics Investigation Process | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. Why must forensic investigators follow a repeatable and well-documented set of steps during an investigation?",
+        options: [
+          "To reduce the cost of forensic software licensing",
+          "So every iteration of the analysis yields the same findings and withstands cross-examination in court",
+          "To allow untrained personnel to handle original evidence",
+          "To bypass the need for search warrants during corporate investigations"
+        ],
+        answer: 1,
+        explanation: "A repeatable, well-documented process ensures that every iteration of the analysis yields the same findings; otherwise, the findings can be invalidated during cross-examination in court."
+      },
+      {
+        q: "2. Which phase of the computer forensics investigation process involves setting up a forensics lab, building an investigation team, defining mission goals, and obtaining approval from relevant authorities?",
+        options: [
+          "Pre-investigation Phase",
+          "Investigation Phase",
+          "Post-investigation Phase",
+          "Case Analysis Phase"
+        ],
+        answer: 0,
+        explanation: "The Pre-investigation Phase encompasses all tasks performed prior to the actual investigation, including lab setup, toolkit development, team building, and obtaining authority approvals."
+      },
+      {
+        q: "3. Which phase is considered the main phase of a computer forensics investigation, focusing on acquiring, preserving, and analyzing evidentiary data to identify the crime source and culprit?",
+        options: [
+          "Pre-investigation Phase",
+          "Investigation Phase",
+          "Post-investigation Phase",
+          "Accreditation Phase"
+        ],
+        answer: 1,
+        explanation: "The Investigation Phase is the main phase where trained professionals locate, acquire, preserve, examine, and document evidentiary data."
+      },
+      {
+        q: "4. When setting up a Computer Forensics Lab (CFL), what is the guideline regarding the use of demo versions of forensic software?",
+        options: [
+          "Demo versions are preferred to reduce lab budgeting costs",
+          "Demo versions are strictly prohibited under all circumstances",
+          "Licensed versions should be used; a demo version should be used if and only if it provides full functionality",
+          "Demo versions are only allowed during the Post-investigation Phase"
+        ],
+        answer: 2,
+        explanation: "Licensed versions are preferred because demo versions usually offer limited functionality and licensed software helps during trial. A demo version should only be used if it provides full functionality."
+      },
+      {
+        q: "5. According to work area considerations for a small-sized forensic lab, what is the standard workstation setup?",
+        options: [
+          "One forensic workstation and two ordinary workstations",
+          "Two forensic workstations and one ordinary workstation with Internet connectivity",
+          "Four air-gapped workstations with no Internet access",
+          "One shared workstation connected directly to the corporate LAN"
+        ],
+        answer: 1,
+        explanation: "A small-sized forensic lab generally has two forensic workstations and one ordinary workstation with Internet connectivity."
+      },
+      {
+        q: "6. To reduce glare and increase investigator productivity in a forensics lab, at what angle should monitors be positioned relative to windows?",
+        options: [
+          "45 degrees",
+          "90 degrees",
+          "180 degrees (directly facing windows)",
+          "0 degrees (directly in front of windows)"
+        ],
+        answer: 1,
+        explanation: "Lighting systems should be arranged to avoid glare, and monitors should be kept at an angle of 90 degrees from the windows."
+      },
+      {
+        q: "7. Which U.S. Department of Defense process is used in forensic labs to shield workstations from transmitting electromagnetic signals by lining walls, ceilings, and floors with metallic conductors like copper?",
+        options: [
+          "ISDN",
+          "TEMPEST",
+          "ASCLD/LAB",
+          "CART"
+        ],
+        answer: 1,
+        explanation: "TEMPEST shields electronic equipment from emitting electromagnetic signals to prevent eavesdropping, using copper lining, insulated power cables, and telephone filters."
+      },
+      {
+        q: "8. Which physical security measure is installed in a forensics lab specifically to block external network and radio signals to prevent remote intrusion?",
+        options: [
+          "Closed-circuit television (CCTV)",
+          "Biometric swipe cards",
+          "Radio jamming systems such as a Faraday cage",
+          "Uninterruptible Power Supply (UPS)"
+        ],
+        answer: 2,
+        explanation: "Radio jamming systems, such as a Faraday cage, are installed to block network signals and prevent any type of remote intrusion."
+      },
+      {
+        q: "9. Why should the evidence processing room in a forensic lab be located near the evidence storage room?",
+        options: [
+          "To share the same public reception entrance",
+          "To minimize manual handling of electronic evidence during analysis",
+          "To reduce the cost of HVAC cooling systems",
+          "To allow visitors to observe the analysis process"
+        ],
+        answer: 1,
+        explanation: "Placing the evidence processing room near the evidence storage room minimizes manual handling of electronic evidence during analysis."
+      },
+      {
+        q: "10. Which two accreditations are cited in Module 2 as examples of licenses that indicate the trustworthiness of a computer forensics lab?",
+        options: [
+          "ISO 9001 and PCI DSS",
+          "ASCLD/LAB and ISO/IEC 17025",
+          "NIST SP 800-53 and HIPAA",
+          "SOC 2 Type II and GDPR"
+        ],
+        answer: 1,
+        explanation: "Forensics labs can be licensed/accredited by authorities such as the American Society of Crime Laboratory Directors (ASCLD)/LAB and ISO/IEC 17025."
+      },
+      {
+        q: "11. Why should a forensic investigation team be kept as small as possible?",
+        options: [
+          "To ensure confidentiality and avoid information leakage",
+          "To comply with TEMPEST shielding limits",
+          "Because only two people are legally allowed to sign a chain of custody",
+          "To avoid needing a technical lead"
+        ],
+        answer: 0,
+        explanation: "Keeping the investigation team as small as possible helps maintain confidentiality and prevents information leakage."
+      },
+      {
+        q: "12. Which member of the investigation team is responsible for securing the incident area, collecting evidence at the crime scene, and disconnecting compromised systems to stop the spread of an incident?",
+        options: [
+          "Evidence manager",
+          "Incident analyzer",
+          "Incident responder",
+          "Evidence documenter"
+        ],
+        answer: 2,
+        explanation: "The incident responder secures the incident area, collects crime scene evidence, and disconnects compromised systems from other systems to stop the spread."
+      },
+      {
+        q: "13. Which investigation team role is responsible for maintaining all metadata about evidence (name, type, time, source) and ensuring the record keeps the evidence admissible in court?",
+        options: [
+          "Evidence manager",
+          "Incident analyzer",
+          "Photographer",
+          "Attorney"
+        ],
+        answer: 0,
+        explanation: "The evidence manager manages the evidence and maintains all details (name, type, time, source) to ensure admissibility in court."
+      },
+      {
+        q: "14. Which investigation team member reviews all collected evidence and organizes it by importance and relevance so the most critical evidence is examined first?",
+        options: [
+          "Evidence documenter",
+          "Evidence examiner/investigator",
+          "Incident responder",
+          "Expert witness"
+        ],
+        answer: 1,
+        explanation: "The evidence examiner/investigator carefully reviews all collected evidence and organizes it by importance and relevance so the most important evidence is dealt with first."
+      },
+      {
+        q: "15. Which of the following are examples of computer forensic HARDWARE toolkits mentioned in Module 2?",
+        options: [
+          "Autopsy, CAINE, and Wireshark",
+          "Paraben's First Responder Bundle, DeepSpar Disk Imager, and FRED Forensic Workstation",
+          "HashCalc, VirusTotal, and R-Drive Image",
+          "FTK Forensic Toolkit and OpenText EnCase Forensic"
+        ],
+        answer: 1,
+        explanation: "Paraben's First Responder Bundle, DeepSpar Disk Imager, and FRED Forensic Workstation are listed as computer forensic hardware toolkits."
+      },
+      {
+        q: "16. What is the primary purpose of documenting an electronic crime scene during the Investigation Phase?",
+        options: [
+          "To create a permanent, continuous record of the scene, device states, and all forensic actions so the scene can be recreated later",
+          "To replace the need for cryptographic hashing",
+          "To serve as the final court verdict",
+          "To automatically generate a warrant"
+        ],
+        answer: 0,
+        explanation: "Crime scene documentation is a continuous process that creates a permanent record (photos, videos, notes, sketches, power statuses, network info) to recreate the scene and track all actions."
+      },
+      {
+        q: "17. Before executing a search and seizure plan, what legal formalities must the investigating team complete?",
+        options: [
+          "Publish a public press release and notify the suspect's ISP",
+          "Obtain a warrant, collect information about the incident, and seek authorization and consent",
+          "Destroy any volatile RAM data to prevent contamination",
+          "Complete the final Post-investigation report"
+        ],
+        answer: 1,
+        explanation: "Before jumping into search and seizure, the team must follow protocol and complete legal formalities including obtaining a warrant, collecting incident information, and seeking authorization and consent."
+      },
+      {
+        q: "18. During search and seizure, what are the two main types of evidence contamination that proper seizure protocols aim to prevent?",
+        options: [
+          "Physical contamination (e.g., touching with bare hands) and digital contamination (e.g., connecting to a network)",
+          "Thermal contamination and acoustic contamination",
+          "Legal contamination and financial contamination",
+          "Optical contamination and magnetic contamination"
+        ],
+        answer: 0,
+        explanation: "Proper seizure protocols prevent physical contamination (such as touching hardware with bare hands) and digital contamination (such as connecting a seized device to a network)."
+      },
+      {
+        q: "19. When transferring seized evidence from one person to another, what must both the sender and receiver record in the chain of custody?",
+        options: [
+          "The suspect's home address and IP address",
+          "The date and time of transfer",
+          "The serial number of the forensic workstation",
+          "The name of the presiding judge"
+        ],
+        answer: 1,
+        explanation: "At the time of evidence transfer, both the sender and receiver must provide information on the date and time of transfer in the chain of custody records."
+      },
+      {
+        q: "20. Which physical containment item is used during evidence preservation to protect electronic devices from remote network alterations or wireless signals?",
+        options: [
+          "Antistatic bag",
+          "Faraday bag",
+          "Cardboard archive box",
+          "Write-blocker"
+        ],
+        answer: 1,
+        explanation: "Faraday bags block wireless/network signals to prevent remote alterations (like remote wipes), whereas antistatic bags protect against static/physical damage."
+      },
+      {
+        q: "21. What is forensic data acquisition?",
+        options: [
+          "Deleting irrelevant files from a suspect's hard drive to save space",
+          "The process of creating a verifiable, bit-by-bit copy of digital media using industry-standard tools to preserve its evidentiary value",
+          "Interviewing witnesses to gather passwords and aliases",
+          "Presenting a summary of findings to the jury"
+        ],
+        answer: 1,
+        explanation: "Forensic data acquisition creates a verifiable, bit-by-bit copy of Electronically Stored Information (ESI) from suspect media using forensically sound tools and write-blockers."
+      },
+      {
+        q: "22. Before acquiring data onto a target storage device, what two steps must an investigator take?",
+        options: [
+          "Connect the suspect drive to the Internet and run an antivirus scan",
+          "Ensure the target storage device is forensically clean and initiate write protection on the original evidence",
+          "Format the original suspect drive and disable logging",
+          "Compress the original drive into a ZIP archive"
+        ],
+        answer: 1,
+        explanation: "Before data acquisition, the investigator must ensure their target storage device is forensically clean and initiate write protection (write-blockers) to protect the original evidence."
+      },
+      {
+        q: "23. During Case Analysis for a forgery or fraud investigation, why should investigators consider peripheral non-computer equipment such as laminators, check paper, scanners, and printers?",
+        options: [
+          "Because they contain volatile RAM that must be imaged",
+          "Because peripheral components may be directly relevant to how the forgery or fraud was executed",
+          "Because they are required to calculate MD5 hashes",
+          "Because they are needed to build the forensic lab's workstation"
+        ],
+        answer: 1,
+        explanation: "Case analysis includes evaluating the relevance of peripheral, non-computer components (laminators, check paper, scanners, printers, digital cameras) in cases like forgery or fraud."
+      },
+      {
+        q: "24. Which Investigation Phase tool is a free online service that analyzes suspicious files and URLs, providing detection counts, compilation timestamps, PE sections, DLLs, and accessed IP addresses?",
+        options: [
+          "HashCalc",
+          "R-Drive Image",
+          "VirusTotal",
+          "File Viewer"
+        ],
+        answer: 2,
+        explanation: "VirusTotal analyzes suspicious files and URLs and returns detailed reports including engine detections, compilation timestamps, PE sections, DLLs, hashes, and IP addresses."
+      },
+      {
+        q: "25. Which Investigation Phase tool is specifically designed for disk imaging, backup, disk cloning, and creating exact copies of hard drives or partitions?",
+        options: [
+          "MD5 Calculator",
+          "R-Drive Image",
+          "HashCalc",
+          "File Viewer"
+        ],
+        answer: 1,
+        explanation: "R-Drive Image is disk imaging and backup software used to create exact copies of hard drives, partitions, or individual files."
+      },
+      {
+        q: "26. Why should a forensic investigation report include a 'statement of uncertainty and error analysis'?",
+        options: [
+          "To excuse the investigator from following the chain of custody",
+          "To state limitations of knowledge—such as the fact that a file timestamp can be easily reset—to protect investigative integrity",
+          "To confuse the opposing counsel during cross-examination",
+          "To meet the requirements of TEMPEST shielding"
+        ],
+        answer: 1,
+        explanation: "Including a statement of uncertainty and error analysis documents limitations (e.g., timestamps can be reset easily and shouldn't be relied upon solely), protecting the integrity of the investigation."
+      },
+      {
+        q: "27. How should references and appendices be organized in a well-written forensic investigation report?",
+        options: [
+          "References in random order; appendices omitted to save space",
+          "References in alphabetical order; appendices listed in the table of contents in their order of occurrence in the text",
+          "References by file size; appendices in reverse chronological order",
+          "References and appendices should only be kept in the investigator's personal notebook"
+        ],
+        answer: 1,
+        explanation: "A good report lists all references in alphabetical order and includes additional materials (charts, diagrams, transcripts) as appendices in their order of occurrence in the text."
+      },
+      {
+        q: "28. According to the Forensics Investigation Report Template section, what information appears at the very start of every investigative report?",
+        options: [
+          "The optional acknowledgment section",
+          "A unique case number, followed by the names and social security numbers of the authors, investigators, and examiners involved",
+          "A list of all software demo licenses used",
+          "The opposing counsel's cross-examination questions"
+        ],
+        answer: 1,
+        explanation: "Every investigative report starts with a unique case number, followed by the names and social security numbers of the authors, investigators, and examiners involved."
+      },
+      {
+        q: "29. When preparing to testify as an expert witness in court, what must the witness NEVER do regarding standard trial procedures?",
+        options: [
+          "Review their case notes before testifying",
+          "Query their attorney about standard trial procedures during the trial",
+          "Explain technical evidence in simple terms to the jury",
+          "Disclose their credentials and accomplishments"
+        ],
+        answer: 1,
+        explanation: "An expert witness should gather sufficient information on standard trial procedures beforehand and must never query their attorney in this regard during the trial."
+      },
+      {
+        q: "30. Which specific role of an expert witness advises the court on technical issues that the court has failed to comprehend?",
+        options: [
+          "Consulting expert",
+          "Court expert",
+          "Testifying expert",
+          "Evidence manager"
+        ],
+        answer: 1,
+        explanation: "A consulting expert offers technical explanations for complex situations during trials, a testifying expert presents testimony whenever required, and a court expert specifically advises the court on technical issues it has failed to comprehend."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

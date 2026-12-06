@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 12: Malware Forensics Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 12 Quiz</h1>
+      <p>Malware Forensics | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. How does a Worm fundamentally differ from a Virus and a Trojan?",
+        options: [
+          "A worm attaches to legitimate host files and requires user execution to spread",
+          "A worm is a standalone program that self-replicates and propagates across networks automatically by exploiting security weaknesses",
+          "A worm disguises itself as a harmless program and cannot spread on its own",
+          "A worm only displays unwanted pop-up advertisements"
+        ],
+        answer: 1,
+        explanation: "Worms (such as WannaCry) are standalone programs that self-replicate across networks without needing a host file or user action, unlike viruses (attach to host files) and Trojans (rely on user deception)."
+      },
+      {
+        q: "2. Which malware component compresses malware files to convert code and data into an unreadable format, versus the component that encrypts the malware to evade antivirus detection?",
+        options: [
+          "Packer compresses; Crypter encrypts",
+          "Dropper compresses; Downloader encrypts",
+          "Injector compresses; Obfuscator encrypts",
+          "Exploit compresses; Payload encrypts"
+        ],
+        answer: 0,
+        explanation: "A Packer uses compression techniques to pack malware into an unreadable format, while a Crypter encrypts the malicious file or entire malware to conceal it from antivirus detection."
+      },
+      {
+        q: "3. Why is Fileless Malware particularly effective at bypassing application whitelisting and traditional file-based security programs?",
+        options: [
+          "It compresses itself into a .zip archive before execution",
+          "It does not rely on physical files on disk and instead leverages built-in, approved OS tools like PowerShell, Command Prompt, and WMI (or resides in memory/firmware)",
+          "It only infects Linux ext2 partitions",
+          "It disables the network interface card before running"
+        ],
+        answer: 1,
+        explanation: "Fileless malware avoids physical files on disk and uses authorized built-in Windows utilities (PowerShell, CMD, WMI) or memory/firmware persistence, bypassing application whitelisting and file-based AV."
+      },
+      {
+        q: "4. Which web malware distribution technique involves compromising domain account credentials via phishing to create rapidly rotating tiers of malicious subdomains under a trustworthy parent domain?",
+        options: [
+          "Blackhat SEO",
+          "Malvertising",
+          "Domain Shadowing",
+          "Rich Text Format (RTF) Injection"
+        ],
+        answer: 2,
+        explanation: "Domain Shadowing uses phished domain credentials to spin up multiple tiers of rapidly rotating subdomains tied to a legitimate parent domain without disrupting the parent site."
+      },
+      {
+        q: "5. Why are read-only DVDs or write-protected USB keys recommended when transferring tools and malware samples into a controlled malware analysis lab?",
+        options: [
+          "They increase the transfer speed of virtualization snapshots",
+          "They prevent malicious software from writing or copying itself back onto the removable media",
+          "They automatically decrypt packed PE executables",
+          "They replace the need for isolating the lab with a firewall"
+        ],
+        answer: 1,
+        explanation: "Using read-only DVDs or write-protected USB keys prevents malware from infecting or copying itself onto the transfer media during lab setup."
+      },
+      {
+        q: "6. What is the core difference between Static Malware Analysis and Dynamic Malware Analysis?",
+        options: [
+          "Static analysis executes malware in a sandbox; Dynamic analysis examines binary code without executing it",
+          "Static analysis examines a malware's code, hashes, strings, and structure without executing it; Dynamic analysis executes the malware in a controlled environment to observe its real-time system and network behavior",
+          "Static analysis only works on Linux; Dynamic analysis only works on Windows",
+          "Static analysis requires a debugger like OllyDbg; Dynamic analysis only uses HashMyFiles"
+        ],
+        answer: 1,
+        explanation: "Static analysis inspects binaries/documents without execution (hashing, strings, PE headers, disassembly), whereas dynamic analysis executes the sample in an isolated VM/sandbox to observe runtime behavior."
+      },
+      {
+        q: "7. Which hashing algorithm is currently the preferred standard for static file fingerprinting due to stronger cryptographic integrity compared to MD5?",
+        options: [
+          "CRC-32",
+          "MD5",
+          "SHA-256",
+          "Base64"
+        ],
+        answer: 2,
+        explanation: "SHA-256 is the preferred standard for file fingerprinting because MD5 is vulnerable to collisions and considered insecure for critical integrity checks."
+      },
+      {
+        q: "8. Which static analysis tool is described as a modern, actively maintained cross-platform alternative to PEiD for detecting packers, cryptors, and compilers using both signatures and heuristics?",
+        options: [
+          "BinText",
+          "Detect It Easy (DIE)",
+          "Dependency Walker",
+          "WhatChanged Portable"
+        ],
+        answer: 1,
+        explanation: "Detect It Easy (DIE) is a modern alternative to PEiD that supports Windows, Linux, and macOS, using signatures, heuristics, and DIE Script to identify packers, cryptors, and compilers."
+      },
+      {
+        q: "9. In a Windows Portable Executable (PE) file, what do the .text, .rdata, .data, and .rsrc sections store respectively?",
+        options: [
+          ".text = icons; .rdata = executable code; .data = import tables; .rsrc = global variables",
+          ".text = executable code/instructions; .rdata = read-only data (import/export tables); .data = initialized global/static variables; .rsrc = resources (icons, menus, dialogs)",
+          ".text = ASCII strings only; .rdata = RAM dumps; .data = registry keys; .rsrc = network sockets",
+          ".text = macros; .rdata = compressed payloads; .data = log files; .rsrc = DLLs"
+        ],
+        answer: 1,
+        explanation: "In PE files: .text holds executable code, .rdata holds read-only data including import/export tables, .data holds initialized global/static variables, and .rsrc holds resources like icons and dialogs."
+      },
+      {
+        q: "10. According to Table 12.1 (Standard DLLs), which Windows DLL provides access to advanced core components such as the Service Manager and Registry?",
+        options: [
+          "User32.dll",
+          "Advapi32.dll",
+          "Gdi32.dll",
+          "WSock32.dll"
+        ],
+        answer: 1,
+        explanation: "Advapi32.dll provides access to the Service Manager and Windows Registry (while Kernel32.dll handles core memory/files, User32.dll handles UI, WSock32/Ws2_32.dll handle networking, and Ntdll.dll interfaces with the kernel)."
+      },
+      {
+        q: "11. Which tool enumerates all dependent modules of an executable file into hierarchical tree diagrams and logs exported functions and import/export mismatches?",
+        options: [
+          "Dependency Walker",
+          "PEiD",
+          "BinText",
+          "DriverView"
+        ],
+        answer: 0,
+        explanation: "Dependency Walker enumerates dependent DLL modules in a hierarchical tree and logs exported functions, missing modules, and import/export mismatches."
+      },
+      {
+        q: "12. When analyzing a suspicious Microsoft Word document on Linux, what is the first tool from the oletools suite used to scan for suspicious features like VBA macros, encryption, or external links?",
+        options: [
+          "oleid",
+          "oledump.py",
+          "olevba",
+          "OffVis"
+        ],
+        answer: 0,
+        explanation: "The initial step uses 'oleid' to scan OLE files for suspicious traits (VBA macros, encryption, external links), followed by 'oledump.py' to locate/dump macro streams and 'olevba' to inspect VBA source code."
+      },
+      {
+        q: "13. When running 'python oledump.py <document>' on a suspicious Office file, how does oledump visually mark a stream that contains VBA macros?",
+        options: [
+          "It highlights the stream in pink",
+          "It places an uppercase 'M' beside the stream",
+          "It appends '.exe' to the stream name",
+          "It automatically deletes the stream"
+        ],
+        answer: 1,
+        explanation: "oledump places an uppercase 'M' beside any stream containing VBA macro code; investigators then dump it with '-s <stream number>' (and '-v' to decompress)."
+      },
+      {
+        q: "14. Which Microsoft Excel file extensions can contain and execute VBA macros, versus the standard extension that does NOT support macros?",
+        options: [
+          ".xlsx supports macros; .xlsm and .xls do not",
+          ".xlsm and .xls support macros; .xlsx does not support macros",
+          "Only .xls supports macros; both .xlsm and .xlsx block macros",
+          "All three extensions support VBA macros equally"
+        ],
+        answer: 1,
+        explanation: ".xlsm (macro-enabled workbook) and legacy .xls files can contain and execute VBA macros, whereas standard .xlsx workbooks do not support macros."
+      },
+      {
+        q: "15. Which oledump.py plugin and option are used to view hidden sheets inside a suspicious Excel document?",
+        options: [
+          "oledump.py -s 7 -v",
+          "oledump.py -p plugin_biff --pluginoptions \"-x\" <file>",
+          "oledump.py --hidden-sheets <file>",
+          "oleid -x <file>"
+        ],
+        answer: 1,
+        explanation: "Running 'oledump.py -p plugin_biff --pluginoptions \"-x\" <suspected Excel file>' reveals hidden sheets inside an Excel document."
+      },
+      {
+        q: "16. Since an .xlsm file is a ZIP-compressed XML archive, where are embedded macro sheets stored in XML format after unzipping the file?",
+        options: [
+          "Inside the root 'macros' folder",
+          "Inside the 'xl/macrosheets' folder",
+          "Inside the 'docProps/vba' folder",
+          "Inside the '_rels/scripts' folder"
+        ],
+        answer: 1,
+        explanation: "Unzipping an .xlsm file reveals three subfolders and an XML file; the 'xl' folder contains a 'macrosheets' folder storing the macro sheets in XML format."
+      },
+      {
+        q: "17. What are the two primary approaches to performing Dynamic Malware Analysis?",
+        options: [
+          "File Fingerprinting and Strings Search",
+          "Monitoring Host Integrity (before/after snapshots) and Observing Runtime Behavior (real-time system and network monitoring)",
+          "Disassembly and Decompilation",
+          "Static Scanning and Macro Dumping"
+        ],
+        answer: 1,
+        explanation: "Dynamic analysis is performed via Monitoring Host Integrity (comparing pre- and post-execution snapshots) and Observing Runtime Behavior (real-time system and network monitoring)."
+      },
+      {
+        q: "18. Which portable utility uses a 'brute force method' to take a baseline snapshot of files and Windows registry entries and then compare differences after malware execution?",
+        options: [
+          "WhatChanged Portable",
+          "Process Monitor",
+          "API Monitor",
+          "TCPView"
+        ],
+        answer: 0,
+        explanation: "WhatChanged Portable runs without installation, takes a pre-execution snapshot of files and registry entries, and compares it post-execution to list all modifications."
+      },
+      {
+        q: "19. Why do malware authors frequently target Windows AutoStart Registry keys (such as Run, RunOnce, and Explorer Shell Folders Startup)?",
+        options: [
+          "To compress the Windows Event Logs",
+          "To achieve persistence so the malware executes automatically whenever the system reboots or a user logs in",
+          "To disable the system's DNS cache",
+          "To convert .xlsx files into .xlsm files"
+        ],
+        answer: 1,
+        explanation: "AutoStart keys (Run, RunOnce, RunServices, Startup folders) ensure malware executes automatically on every boot or user login, maintaining persistence."
+      },
+      {
+        q: "20. Which Sysinternals tool combines the features of the older Filemon and Regmon utilities to show real-time file system, registry, and process/thread activity with non-destructive filtering?",
+        options: [
+          "Process Explorer",
+          "Process Monitor",
+          "Autoruns",
+          "TCPView"
+        ],
+        answer: 1,
+        explanation: "Process Monitor (ProcMon) combines Filemon and Regmon, capturing real-time file system, registry, and process/thread activity along with thread stacks and boot-time logging."
+      },
+      {
+        q: "21. Why are malicious Windows services particularly dangerous compared to standard user-level malware executables?",
+        options: [
+          "They can only be detected using Linux tools",
+          "They run silently in the background without user intervention—often under the privileged SYSTEM account—and frequently mimic genuine Windows service names",
+          "They cannot be stored in the Windows Registry",
+          "They automatically delete themselves after 10 seconds"
+        ],
+        answer: 1,
+        explanation: "Malicious services run invisibly in the background with SYSTEM or privileged access, manipulate HKLM\\System\\CurrentControlSet\\Services, and often spoof legitimate Windows service names."
+      },
+      {
+        q: "22. Which command-line utility can be run in an elevated Command Prompt to inspect Windows Boot Manager (BCD) entries for hidden persistence, and which Run command opens the user's Startup folder directly?",
+        options: [
+          "bcdedit and shell:startup",
+          "services.msc and msinfo32",
+          "sigverif and tasklist",
+          "ipconfig /flushdns and netstat -ano"
+        ],
+        answer: 0,
+        explanation: "'bcdedit' displays Windows Boot Manager (BCD) entries, while typing 'shell:startup' in the Run dialog opens the user's Startup folder directly."
+      },
+      {
+        q: "23. When using Autorunsc (the command-line version of Sysinternals Autoruns), what do the '-m', '-s', and '-h' flags do?",
+        options: [
+          "-m shows memory usage; -s stops services; -h displays help",
+          "-m hides Microsoft entries; -s verifies digital signatures; -h shows file hashes",
+          "-m scans macOS; -s scans scheduled tasks only; -h hides unsigned files",
+          "-m outputs Markdown; -s saves a snapshot; -h hashes the registry"
+        ],
+        answer: 1,
+        explanation: "Per Table 12.2, in autorunsc: -m hides Microsoft entries, -s verifies digital signatures, and -h displays file hashes (with -v/-vt enabling VirusTotal hash lookups)."
+      },
+      {
+        q: "24. Where are Windows Event Logs stored on all modern Windows OS editions?",
+        options: [
+          "C:\\Windows\\Prefetch",
+          "C:\\Windows\\System32\\winevt\\Logs",
+          "C:\\ProgramData\\Microsoft\\EventLogs",
+          "C:\\Windows\\System32\\config"
+        ],
+        answer: 1,
+        explanation: "Windows Event Logs are stored in C:\\Windows\\System32\\winevt\\Logs and can be monitored in real-time using Event Viewer."
+      },
+      {
+        q: "25. In Module 12's API Monitor demonstration, which two Windows API functions did the malware repetitively call to create malicious .scr and .html files in the system folder?",
+        options: [
+          "WSAStartup and CreateWindowExA",
+          "CreateFileA and NtCreateFile",
+          "GetSystemTime and GetFileHash",
+          "RegOpenKey and RegSetValue"
+        ],
+        answer: 1,
+        explanation: "API Monitor revealed the malware repetitively calling CreateFileA and NtCreateFile to drop molani.scr, evan.html, avril.html, and nemo.html."
+      },
+      {
+        q: "26. Which built-in Windows utility checks the integrity of digitally signed critical Microsoft system files to help investigators spot unsigned drivers?",
+        options: [
+          "DriverView",
+          "Sigverif (File Signature Verification)",
+          "msinfo32",
+          "Tripwire Enterprise"
+        ],
+        answer: 1,
+        explanation: "Sigverif (launched by typing 'sigverif' in the Run dialog) verifies digitally signed Microsoft system files and helps identify unsigned drivers."
+      },
+      {
+        q: "27. Which file monitoring and access auditing tool provides real-time File Integrity Monitoring (FIM) without requiring system audit events to be enabled, and helps meet PCI DSS, SOX, HIPAA, and FISMA compliance?",
+        options: [
+          "PA File Sight",
+          "HashMyFiles",
+          "WhatChanged Portable",
+          "jv16 PowerTools"
+        ],
+        answer: 0,
+        explanation: "PA File Sight tracks file/folder creation, deletion, reads, writes, and permission changes in real time (without enabling Windows audit events) and supports compliance frameworks like PCI DSS, SOX, GLBA, HIPAA, and FISMA."
+      },
+      {
+        q: "28. Which network monitoring tool displays all open TCP/UDP ports along with process details and automatically highlights suspicious ports owned by unidentified applications (without version info or icons) in PINK?",
+        options: [
+          "Netstat",
+          "TCPView",
+          "CurrPorts",
+          "Wireshark"
+        ],
+        answer: 2,
+        explanation: "NirSoft's CurrPorts lists open TCP/UDP ports with process paths and automatically marks suspicious ports owned by unidentified applications in pink."
+      },
+      {
+        q: "29. What technique does malware use to send multiple DNS queries to different algorithmically generated domains in a short period to locate its Command-and-Control (C2) server while evading detection?",
+        options: [
+          "Domain Shadowing",
+          "Domain Generation Algorithm (DGA)",
+          "DNS Cache Poisoning",
+          "Reverse DNS Lookup"
+        ],
+        answer: 1,
+        explanation: "Malware uses a Domain Generation Algorithm (DGA) to generate and query numerous domains rapidly to reach its C2 server and evade static blacklisting."
+      },
+      {
+        q: "30. Before executing a malware sample during runtime DNS analysis, which command should an investigator run to clear the workstation's DNS cache so newly queried malicious domains stand out clearly?",
+        options: [
+          "netstat -r",
+          "ipconfig /flushdns",
+          "nslookup /clear",
+          "bcdedit /reset"
+        ],
+        answer: 1,
+        explanation: "Running 'ipconfig /flushdns' clears the local DNS cache prior to executing the malware, making it easy to identify any new malicious domains queried (and tools like DNSQuerySniffer capture the queries live)."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>

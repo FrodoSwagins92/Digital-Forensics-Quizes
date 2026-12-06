@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EC-Council DFE - Module 8: Network Forensics Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --correct-bg: #064e3b;
+      --correct-border: #10b981;
+      --wrong-bg: #7f1d1d;
+      --wrong-border: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+      font-size: 1.8rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-label.highlight-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .option-label.highlight-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .explanation {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    #results {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    #results h2 {
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    #results p {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>EC-Council DFE — Module 8 Quiz</h1>
+      <p>Network Forensics | 30 Questions</p>
+    </header>
+
+    <div id="results">
+      <h2 id="score-heading"></h2>
+      <p id="score-detail"></p>
+    </div>
+
+    <form id="quiz-form"></form>
+
+    <div class="controls">
+      <button type="button" id="submit-btn">Grade Quiz</button>
+      <button type="button" id="reset-btn" class="secondary">Reset Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. How does Real-Time Analysis differ from Postmortem Analysis in network forensics?",
+        options: [
+          "Real-Time Analysis is performed after an incident to compile court reports; Postmortem Analysis uses SIEM/NDR tools during an ongoing attack",
+          "Real-Time Analysis monitors live data streams during an ongoing attack using TIPs, SIEM, and NDR tools to mitigate threats immediately; Postmortem Analysis is conducted after an incident to reconstruct events and preserve admissible evidence",
+          "Real-Time Analysis only examines DHCP logs; Postmortem Analysis only examines wireless traffic",
+          "Postmortem Analysis requires less time and fewer resources than Real-Time Analysis"
+        ],
+        answer: 1,
+        explanation: "Real-Time Analysis occurs during an active attack using SOC tools (TIPs, SIEM, NDR) for immediate mitigation, while Postmortem Analysis is an exhaustive post-incident examination for reconstruction and legal proceedings."
+      },
+      {
+        q: "2. Which wireless network attack involves setting up a rogue Wi-Fi access point with the exact same SSID as a legitimate network and broadcasting a stronger signal to trick victims into connecting?",
+        options: [
+          "Client Misassociation",
+          "Evil Twin Attack",
+          "Ad-Hoc Connection Attack",
+          "Jamming Attack"
+        ],
+        answer: 1,
+        explanation: "An Evil Twin attack mimics a legitimate network's SSID with a stronger signal to lure users into connecting so the attacker can intercept credentials or redirect traffic."
+      },
+      {
+        q: "3. Which wireless attack exploits 'soft access points' (WLAN radios built into laptops or mobile devices) by activating them via a malicious program to gain network access?",
+        options: [
+          "Unauthorized Association",
+          "Access Point MAC Spoofing",
+          "Misconfigured Access Point Attack",
+          "Rogue Access Point Attack"
+        ],
+        answer: 0,
+        explanation: "Unauthorized Association exploits soft access points on laptops or mobile devices by activating them with malware to gain access to the network."
+      },
+      {
+        q: "4. Which two tools are cited in Module 8 as being used by attackers to perform Access Point MAC Spoofing?",
+        options: [
+          "Tcpdump and Wireshark",
+          "changemac.sh and SMAC",
+          "Snort and Suricata",
+          "Kippo and Cain & Abel"
+        ],
+        answer: 1,
+        explanation: "Attackers use tools like changemac.sh and SMAC to alter their device's MAC address and masquerade as a legitimate access point."
+      },
+      {
+        q: "5. In the TCP/IP 4-layer model, which OSI layers are combined to form the Network Access Layer (Layer 1) and the Application Layer (Layer 4)?",
+        options: [
+          "Network Access = Network + Transport; Application = Data Link + Physical",
+          "Network Access = Data Link + Physical; Application = Application + Presentation + Session",
+          "Network Access = Session + Transport; Application = Network + Data Link",
+          "Network Access = Physical only; Application = Application + Transport"
+        ],
+        answer: 1,
+        explanation: "In the TCP/IP model, OSI's Data Link and Physical layers combine into the Network Access Layer, while OSI's Application, Presentation, and Session layers combine into the Application Layer."
+      },
+      {
+        q: "6. Which type of network-based evidence summarizes network conversations with metadata (source/destination IPs, ports, session start times) without storing the full packet payloads?",
+        options: [
+          "Full Content Data",
+          "Session Data",
+          "Alert Data",
+          "Statistical Data"
+        ],
+        answer: 1,
+        explanation: "Session data provides conversation metadata (IPs, ports, timestamps) without full packet payloads, whereas Full Content Data captures every packet without filtering."
+      },
+      {
+        q: "7. Which step of Event Correlation is also known as 'event de-duplication' because it compiles repeated identical events into a single event?",
+        options: [
+          "Event Masking",
+          "Event Aggregation",
+          "Event Filtering",
+          "Root Cause Analysis"
+        ],
+        answer: 1,
+        explanation: "Event Aggregation (event de-duplication) combines repeated occurrences of the same event into a single event."
+      },
+      {
+        q: "8. Which step of Event Correlation is considered the most complex, categorizing events from inaccessible devices as 'symptom events' and separating them from 'root cause events'?",
+        options: [
+          "Event Masking",
+          "Event Aggregation",
+          "Event Filtering",
+          "Root Cause Analysis"
+        ],
+        answer: 3,
+        explanation: "Root Cause Analysis is the most complex step, identifying devices made inaccessible by network failures and classifying their alerts as symptom events versus the underlying root cause events."
+      },
+      {
+        q: "9. What are the three key prerequisites required for effective Event Correlation?",
+        options: [
+          "Aggregation, Masking, and Filtering",
+          "Transmission of Data (encrypted/authenticated), Normalization, and Data Reduction",
+          "Sniffing, Carving, and Decryption",
+          "Full Content Data, Session Data, and Alert Data"
+        ],
+        answer: 1,
+        explanation: "The three prerequisites for event correlation are secure Transmission of Data, Normalization (reformatting diverse logs into a unified format), and Data Reduction (removing redundant/unnecessary entries)."
+      },
+      {
+        q: "10. Which Event Correlation approach uses statistical modeling to predict an attacker's next move based on probabilities derived from past attack patterns?",
+        options: [
+          "Graph-based approach",
+          "Codebook-based approach",
+          "Bayesian correlation",
+          "Route correlation"
+        ],
+        answer: 2,
+        explanation: "Bayesian correlation uses statistical modeling and probabilities from past attack patterns to predict an attacker's next move."
+      },
+      {
+        q: "11. According to Table 8.1 (Cisco Firewall Mnemonics), which mnemonic indicates 'Deny IP due to Land Attack' and which indicates 'Deny IP teardrop fragment'?",
+        options: [
+          "Land Attack: 106016; Teardrop: 106018",
+          "Land Attack: 106017; Teardrop: 106020",
+          "Land Attack: 106001; Teardrop: 106015",
+          "Land Attack: 106021; Teardrop: 106022"
+        ],
+        answer: 1,
+        explanation: "In Cisco firewall mnemonics, 106017 is 'Deny IP due to Land Attack' (Severity 2), 106020 is 'Deny IP teardrop fragment' (Severity 2), and 106016 is 'Deny IP spoof'."
+      },
+      {
+        q: "12. In Check Point Firewall's Log Viewer color-coding scheme, what do Red, Orange, and Blue represent respectively?",
+        options: [
+          "Red = Accepted traffic; Orange = Blocked traffic; Blue = Critical error",
+          "Red = Error/Blocked connection attempts; Orange = Warning/Suspicious traffic accepted by firewall; Blue = Information/Traffic accepted by firewall",
+          "Red = Debugging; Orange = Informational; Blue = Emergency",
+          "Red = Outbound traffic; Orange = Inbound traffic; Blue = Internal traffic"
+        ],
+        answer: 1,
+        explanation: "In Check Point Log Viewer, Red indicates blocked connections (Error), Orange indicates suspicious traffic that was accepted (Warning), and Blue indicates normal accepted traffic (Information)."
+      },
+      {
+        q: "13. Where do investigators navigate in Check Point IPS management software to view and access IDS/IPS event logs and audit logs?",
+        options: [
+          "SmartDashboard → SmartConsole → SmartView Tracker",
+          "Control Panel → Event Viewer → Security",
+          "Analyze → Expert Information",
+          "Statistics → Protocol Hierarchy"
+        ],
+        answer: 0,
+        explanation: "In Check Point IPS, logs are accessed via SmartDashboard → SmartConsole → SmartView Tracker."
+      },
+      {
+        q: "14. What type of service does the Kippo honeypot emulate to deceive attackers and log their login attempts and executed commands?",
+        options: [
+          "An FTP server",
+          "An SSH server",
+          "A DHCP server",
+          "An SMB file share"
+        ],
+        answer: 1,
+        explanation: "Kippo is a widely used honeypot that emulates an SSH server to capture attacker login attempts, session IDs, source IPs, and executed commands."
+      },
+      {
+        q: "15. Which Cisco router configuration command redirects router logs to a central syslog server at 192.168.1.1?",
+        options: [
+          "#config terminal → syslog-server 192.168.1.1",
+          "#config terminal → Logging 192.168.1.1",
+          "#enable → send logs 192.168.1.1",
+          "#show logging 192.168.1.1"
+        ],
+        answer: 1,
+        explanation: "To forward Cisco router logs to a syslog server, administrators enter '#config terminal' followed by 'Logging 192.168.1.1'."
+      },
+      {
+        q: "16. In Cisco IOS syslog severity levels (0 through 7), what do Level 0 and Level 7 represent?",
+        options: [
+          "Level 0 = Debugging; Level 7 = Emergency",
+          "Level 0 = Emergency (system unusable); Level 7 = Debugging",
+          "Level 0 = Informational; Level 7 = Critical",
+          "Level 0 = Alert; Level 7 = Warning"
+        ],
+        answer: 1,
+        explanation: "In Cisco IOS, lower numbers mean higher severity: 0 = Emergency, 1 = Alert, 2 = Critical, 3 = Error, 4 = Warning, 5 = Notification, 6 = Information, 7 = Debugging."
+      },
+      {
+        q: "17. According to Table 8.5 (Cisco Router Mnemonics), what does the mnemonic '%SEC-4-TOOMANY' indicate?",
+        options: [
+          "Too many failed SSH login attempts occurred",
+          "The system could not process the packet because there was not enough room for all desired IP header options, so the packet was discarded",
+          "Access list log messages were rate limited",
+          "An IPv6 packet matched an access list"
+        ],
+        answer: 1,
+        explanation: "%SEC-4-TOOMANY (Severity 4) indicates a packet was discarded because there was not enough room for all the desired IP header options."
+      },
+      {
+        q: "18. Where are Windows DHCP server primary logs and backup logs stored by default?",
+        options: [
+          "C:\\Windows\\System32\\winevt\\Logs and C:\\Windows\\System32\\winevt\\Backup",
+          "C:\\Windows\\System32\\dhcp and C:\\Windows\\System32\\dhcp\\backup",
+          "C:\\ProgramData\\Microsoft\\DHCP and C:\\ProgramData\\Microsoft\\DHCP\\Old",
+          "/var/log/dhcp.log and /var/log/dhcp.bak"
+        ],
+        answer: 1,
+        explanation: "On Windows servers, DHCP logs are stored in C:\\Windows\\System32\\dhcp (primary) and C:\\Windows\\System32\\dhcp\\backup (backup)."
+      },
+      {
+        q: "19. When using Tcpdump on the command line, what do the -w, -r, and -c flags do respectively?",
+        options: [
+          "-w reads a file; -r writes a file; -c clears the screen",
+          "-w saves captured packets to a file; -r reads packets from an existing capture file; -c stops capturing after a specified number of packets",
+          "-w enables wireless mode; -r resolves DNS names; -c compresses the output",
+          "-w filters by Windows hosts; -r shows routing tables; -c counts dropped packets"
+        ],
+        answer: 1,
+        explanation: "In Tcpdump, -w writes captured packets to a file, -r reads from a saved capture file, and -c limits capture to a specific packet count."
+      },
+      {
+        q: "20. What are the three primary views presented in the Wireshark graphical interface for inspecting packet data?",
+        options: [
+          "Summary view, Protocol tree view, and Hex dump view",
+          "Capture view, Display view, and Statistics view",
+          "TCP view, UDP view, and ICMP view",
+          "Header view, Payload view, and Footer view"
+        ],
+        answer: 0,
+        explanation: "Wireshark presents packet data in three primary views: Summary view (brief packet list), Protocol tree view (detailed protocol fields), and Hex dump view (raw binary/hex bytes)."
+      },
+      {
+        q: "21. What is the key operational difference between Capture Filters and Display Filters in Wireshark?",
+        options: [
+          "Capture filters are applied AFTER packets are captured; Display filters are applied BEFORE starting a capture",
+          "Capture filters (using libpcap syntax) are applied BEFORE starting a capture to limit what is recorded; Display filters are applied AFTER capturing to isolate relevant packets without discarding the rest",
+          "Capture filters only work on IPv6; Display filters only work on IPv4",
+          "Capture filters and Display filters use the exact same syntax"
+        ],
+        answer: 1,
+        explanation: "Capture filters use libpcap syntax and must be set before starting a capture (limiting what gets recorded), whereas Display filters refine already-captured packets."
+      },
+      {
+        q: "22. Which Wireshark Display Filter correctly isolates traffic to or from IP address 10.0.0.4?",
+        options: [
+          "host 10.0.0.4",
+          "ip.addr == 10.0.0.4",
+          "tcp.ip = 10.0.0.4",
+          "src.dst == 10.0.0.4"
+        ],
+        answer: 1,
+        explanation: "In Wireshark display filter syntax, 'ip.addr == 10.0.0.4' matches packets where either source or destination IP is 10.0.0.4 (whereas 'host 10.0.0.4' is libpcap capture filter syntax)."
+      },
+      {
+        q: "23. After observing an unusually large volume of TCP SYN packets of similar length in Wireshark, where should an investigator navigate to confirm a disproportionately high percentage of TCP traffic?",
+        options: [
+          "Analyze → Expert Information",
+          "Statistics → Protocol Hierarchy",
+          "Capture → Capture Filters",
+          "Telephony → VoIP Calls"
+        ],
+        answer: 1,
+        explanation: "Navigating to Statistics → Protocol Hierarchy displays a breakdown of protocol usage, helping confirm a disproportionately high volume of TCP packets during a SYN flood."
+      },
+      {
+        q: "24. Which Wireshark display filter detects malformed packets that have BOTH the SYN and FIN TCP flags set simultaneously (indicating a SYN-FIN Flood DoS attack)?",
+        options: [
+          "tcp.flags == 0x002",
+          "tcp.flags == 0X003",
+          "tcp.syn && tcp.ack",
+          "tcp.flags == 0x010"
+        ],
+        answer: 1,
+        explanation: "The filter 'tcp.flags==0X003' isolates packets with both FIN (0x01) and SYN (0x02) flags set simultaneously, which never occurs in legitimate TCP traffic."
+      },
+      {
+        q: "25. When investigating an FTP password-cracking attempt in Wireshark, which two response code filters identify FAILED login attempts and SUCCESSFUL login attempts respectively?",
+        options: [
+          "Failed: ftp.response.code == 404; Successful: ftp.response.code == 200",
+          "Failed: ftp.response.code == 530; Successful: ftp.response.code == 230",
+          "Failed: ftp.response.code == 500; Successful: ftp.response.code == 220",
+          "Failed: ftp.response.code == 401; Successful: ftp.response.code == 302"
+        ],
+        answer: 1,
+        explanation: "In FTP traffic, 'ftp.response.code == 530' indicates unsuccessful login attempts, while 'ftp.response.code == 230' confirms a successful login."
+      },
+      {
+        q: "26. What specific error message in Wireshark SMB traffic, combined with repeated login attempts using multiple usernames, indicates an ongoing SMB brute-force attack?",
+        options: [
+          "Error: 530 Login Incorrect",
+          "Error: STATUS_LOGON_FAILURE",
+          "Error: ACCESS_DENIED_ACL",
+          "Error: CONNECTION_RESET"
+        ],
+        answer: 1,
+        explanation: "Multiple SMB login attempts with different usernames accompanied by 'Error: STATUS_LOGON_FAILURE' is a key indicator of an SMB password-cracking attempt."
+      },
+      {
+        q: "27. What is the difference between Active Sniffing and Passive Sniffing?",
+        options: [
+          "Active sniffing is performed on a hub; Passive sniffing is performed on a switch",
+          "Active sniffing is performed on a switched network by injecting packets (e.g., MAC flooding or ARP poisoning) to manipulate the switch; Passive sniffing is performed on a hub where all traffic is broadcast",
+          "Active sniffing only captures UDP; Passive sniffing only captures TCP",
+          "Active sniffing requires physical access to the router; Passive sniffing is done over the Internet"
+        ],
+        answer: 1,
+        explanation: "Active sniffing occurs on switched networks and injects packets (like MAC flooding or ARP poisoning) to intercept traffic, whereas passive sniffing simply listens on a hub's shared collision domain."
+      },
+      {
+        q: "28. How can a forensic investigator confirm a MAC Flooding (CAM flooding) attack in Wireshark under Analyze → Expert Information?",
+        options: [
+          "By checking for malformed packets originating from various IPs that are all destined to the same IP address and have the same TTL values",
+          "By filtering for ftp.response.code == 230",
+          "By looking for TCP SYN-FIN flags set to 0x003",
+          "By checking for DHCP lease renewals on port 67"
+        ],
+        answer: 0,
+        explanation: "Wireshark flags MAC flooded frames as malformed packets; checking Analyze → Expert Information and verifying they target the same destination IP with identical TTL values confirms MAC flooding."
+      },
+      {
+        q: "29. Which Wireshark display filter is used to detect traces of an ARP Poisoning attack by flagging when two different MAC addresses claim the same IP address?",
+        options: [
+          "arp.poisoning == 1",
+          "arp.duplicate-address-detected",
+          "eth.mac.duplicate",
+          "ip.conflict == true"
+        ],
+        answer: 1,
+        explanation: "The display filter 'arp.duplicate-address-detected' isolates Wireshark's warning ('duplicate use of <IP address> detected') when multiple MAC addresses map to the same IP."
+      },
+      {
+        q: "30. In Module 8's malware traffic analysis example, suspicious outbound traffic was observed on non-standard port 1177. Cross-checking this port against online databases (like speedguide.net) linked it to which malware?",
+        options: [
+          "DarkSide ransomware",
+          "njRAT trojan",
+          "Mirai botnet",
+          "WannaCry worm"
+        ],
+        answer: 1,
+        explanation: "Cross-checking suspicious port 1177 against speedguide.net revealed it is commonly used by the njRAT trojan for Command-and-Control (C2) communication."
+      }
+    ];
+
+    const form = document.getElementById("quiz-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultsDiv = document.getElementById("results");
+    const scoreHeading = document.getElementById("score-heading");
+    const scoreDetail = document.getElementById("score-detail");
+
+    function renderQuiz() {
+      form.innerHTML = "";
+      questions.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${index}`;
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        item.options.forEach((optText, optIndex) => {
+          const label = document.createElement("label");
+          label.className = "option-label";
+          label.id = `label-${index}-${optIndex}`;
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q${index}`;
+          radio.value = optIndex;
+
+          const span = document.createElement("span");
+          span.textContent = `${String.fromCharCode(65 + optIndex)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          optionsDiv.appendChild(label);
+        });
+
+        card.appendChild(optionsDiv);
+
+        const exp = document.createElement("div");
+        exp.className = "explanation";
+        exp.id = `exp-${index}`;
+        exp.innerHTML = `<strong>Correct Answer:</strong> ${String.fromCharCode(65 + item.answer)}) ${item.options[item.answer]}<br><strong>Explanation:</strong> ${item.explanation}`;
+        card.appendChild(exp);
+
+        form.appendChild(card);
+      });
+    }
+
+    submitBtn.addEventListener("click", () => {
+      let score = 0;
+
+      questions.forEach((item, index) => {
+        const card = document.getElementById(`card-${index}`);
+        const exp = document.getElementById(`exp-${index}`);
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+
+        card.classList.remove("correct", "incorrect");
+        item.options.forEach((_, optIndex) => {
+          const lbl = document.getElementById(`label-${index}-${optIndex}`);
+          lbl.classList.remove("highlight-correct", "highlight-wrong");
+        });
+
+        const correctLabel = document.getElementById(`label-${index}-${item.answer}`);
+        correctLabel.classList.add("highlight-correct");
+
+        if (selected) {
+          const chosen = parseInt(selected.value, 10);
+          if (chosen === item.answer) {
+            score++;
+            card.classList.add("correct");
+          } else {
+            card.classList.add("incorrect");
+            document.getElementById(`label-${index}-${chosen}`).classList.add("highlight-wrong");
+          }
+        } else {
+          card.classList.add("incorrect");
+        }
+
+        exp.classList.add("show");
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      scoreHeading.textContent = `Score: ${score} / ${questions.length} (${percent}%)`;
+      scoreDetail.textContent = percent >= 80
+        ? "Strong pass. Review any missed explanations below."
+        : "Keep drilling the highlighted explanations below and retry.";
+
+      resultsDiv.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      resultsDiv.style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
